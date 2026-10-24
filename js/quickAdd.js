@@ -1,11 +1,10 @@
 import { h, fill } from './dom.js';
-import { todayStr, dayLabel } from './dates.js';
-import { TYPES } from './types.js';
-import { everyLabel } from './util.js';
+import { todayStr, dayLabel, addDays, dow, HEB_DAYS, shortDate } from './dates.js';
+import { TYPES, TYPE_ORDER } from './types.js';
+import { everyLabel, pad } from './util.js';
 import { parseQuick } from './parse.js';
 import { addTask, addRoutine } from './actions.js';
 import { toast } from './sheet.js';
-import { TypeChips, WhenChips } from './chips.js';
 
 // Always-open add bar at the bottom: type, tap "הוספה" (or Enter). Tapping
 // outside the bar never saves; it just clears the draft.
@@ -46,24 +45,64 @@ function paint() {
   dock.classList.toggle('typing', open);
   fill(
     panel,
-    open && h('div', { class: 'guess' }, Guess(r, today)),
-    // Two thin scrollable rows, no labels: fix the type or the day with one tap.
+    open && r.everyDays && h('div', { class: 'guess' }, Guess(r, today)),
+    // One row of three dropdowns showing the guess; change any of them.
     open &&
-      !r.everyDays && [
-        TypeChips(r.type, (k) => {
-          over.type = k;
+      !r.everyDays &&
+      h(
+        'div',
+        { class: 'qb-selects' },
+        Select('סוג', typeOptions(), r.type, (v) => {
+          over.type = v;
           paint();
         }),
-        WhenChips(
-          r.date,
-          (d) => {
-            over.date = d;
-            if (!d) over.time = undefined;
+        Select('יום', dayOptions(today, r.date), r.date ?? '', (v) => {
+          over.date = v || null;
+          if (!v) over.time = undefined;
+          paint();
+        }),
+        Select(
+          'שעה',
+          timeOptions(r.time),
+          r.time ?? '',
+          (v) => {
+            over.time = v || null;
             paint();
           },
-          { today },
+          !r.date,
         ),
-      ],
+      ),
+  );
+}
+
+const typeOptions = () => TYPE_ORDER.map((k) => [k, `${TYPES[k].emoji} ${TYPES[k].label}`]);
+
+function dayOptions(today, date) {
+  const opts = [['', 'בלי יום']];
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(today, i);
+    opts.push([d, i < 7 ? dayLabel(d, today) : `${HEB_DAYS[dow(d)]} ${shortDate(d)}`]);
+  }
+  if (date && !opts.some(([v]) => v === date)) opts.push([date, `${HEB_DAYS[dow(date)]} ${shortDate(date)}`]);
+  return opts;
+}
+
+function timeOptions(time) {
+  const opts = [['', 'בלי שעה']];
+  for (let m = 6 * 60; m < 24 * 60; m += 30) opts.push([`${pad(Math.floor(m / 60))}:${pad(m % 60)}`]);
+  if (time && !opts.some(([v]) => v === time)) opts.push([time]);
+  return opts.sort((a, b) => a[0].localeCompare(b[0])).map(([v, l]) => [v, l ?? v]);
+}
+
+function Select(label, options, value, onChange, disabled = false) {
+  return h(
+    'label',
+    { class: `qb-select${disabled ? ' disabled' : ''}` },
+    h(
+      'select',
+      { 'aria-label': label, disabled, onchange: (e) => onChange(e.target.value) },
+      options.map(([v, l]) => h('option', { value: v, selected: v === value }, l)),
+    ),
   );
 }
 
