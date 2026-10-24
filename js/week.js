@@ -11,7 +11,7 @@ import { pad } from './util.js';
 // Week grid like Google Calendar: Sunday on the left, hours down the side.
 export const START_HOUR = 7;
 export const END_HOUR = 24;
-export const HOUR_PX = 44;
+export const HOUR_PX = 28;
 const DAY_LETTERS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 
 const toMin = (t) => {
@@ -28,7 +28,7 @@ export function WeekView(ctx) {
     { class: 'cal', dir: 'ltr' },
     h('div', { class: 'cal-head' }, h('div'), days.map((d) => DayHead(d, ctx.today))),
     h('div', { class: 'cal-allday' }, h('div', { class: 'cal-gutter-label' }, 'כל היום'), days.map((d) => AllDayCell(d, ctx))),
-    h('div', { class: 'cal-body', style: { height: `${(END_HOUR - START_HOUR) * HOUR_PX}px` } }, Gutter(), days.map((d) => DayColumn(d, ctx))),
+    h('div', { class: 'cal-body', style: { height: `${(END_HOUR - START_HOUR) * HOUR_PX}px`, '--hour': `${HOUR_PX}px` } }, Gutter(), days.map((d) => DayColumn(d, ctx))),
   );
   addSwipe(el, ctx);
   return el;
@@ -53,7 +53,7 @@ function AllDayCell(day, ctx) {
     tasks.map((t) =>
       h(
         'button',
-        { class: `chip-task${t.done ? ' done' : ''}`, style: { '--c': TYPES[t.type].color }, dir: 'auto', onclick: () => openTaskEditor(t.id) },
+        { class: `chip-task type-${t.type}${t.done ? ' done' : ''}`, style: { '--c': TYPES[t.type].color }, dir: 'auto', onclick: () => openTaskEditor(t.id) },
         t.title,
       ),
     ),
@@ -100,7 +100,7 @@ function DayColumn(day, ctx) {
 }
 
 function Block(b) {
-  const height = Math.max(topPx(b.e) - topPx(b.s), 20);
+  const height = Math.max(topPx(b.e) - topPx(b.s), 16);
   const style = {
     top: `${topPx(b.s)}px`,
     height: `${height - 2}px`,
@@ -112,16 +112,14 @@ function Block(b) {
       'div',
       { class: 'cal-block ev', style: { ...style, '--c': b.ev.color || '#c9c2b8' }, dir: 'auto', title: b.ev.title },
       h('span', { class: 'cal-block-title' }, b.ev.title),
-      height > 34 && h('span', { class: 'cal-block-time' }, b.ev.time),
     );
   }
   const t = b.task;
   return h(
     'button',
-    { class: `cal-block task${t.done ? ' done' : ''}`, style: { ...style, '--c': TYPES[t.type].color }, dir: 'auto', onclick: () => openTaskEditor(t.id) },
+    { class: `cal-block task type-${t.type}${t.done ? ' done' : ''}`, style: { ...style, '--c': TYPES[t.type].color }, dir: 'auto', onclick: () => openTaskEditor(t.id) },
     // No emoji in narrow blocks: the color already says the type.
     h('span', { class: 'cal-block-title' }, t.title),
-    height > 34 && h('span', { class: 'cal-block-time' }, t.time),
   );
 }
 
@@ -136,8 +134,7 @@ function SuggestionBlock(sg, ctx) {
       'aria-label': `זמן פנוי: אולי ${sg.task.title}?`,
       onclick: () => openSuggestionSheet(sg, ctx.onSkip),
     },
-    h('span', { class: 'cal-block-title' }, '✨'),
-    h('span', { class: 'cal-block-time' }, 'פנוי'),
+    h('span', { class: 'cal-block-title' }, '✨ פנוי'),
   );
 }
 

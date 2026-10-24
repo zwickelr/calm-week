@@ -22,16 +22,12 @@ export function PlanBanner({ weekStart, today }) {
   if (weekStart !== current || dow(today) > 2) return null;
   if (p.plannedWeek === current || p.skipPlanWeek === current) return null;
   if (!STEPS.some((s) => poolFor(s.types).length)) return null;
+  // The one yellow call-to-action bar, with a quiet way to say "not this week".
   return h(
     'div',
-    { class: 'banner' },
-    h('span', {}, '☀️ בא לך 5 דקות לתכנן שבוע נעים?'),
-    h(
-      'div',
-      { class: 'row' },
-      h('button', { class: 'mini on', onclick: openPlanning }, 'יאללה'),
-      h('button', { class: 'mini', onclick: () => setPref('skipPlanWeek', current) }, 'לא השבוע'),
-    ),
+    { class: 'banner-wrap' },
+    h('button', { class: 'banner', onclick: openPlanning }, h('span', {}, '5 דקות לתכנן שבוע נעים'), h('span', { class: 'chev-inline', 'aria-hidden': 'true' }, '‹')),
+    h('button', { class: 'banner-skip', onclick: () => setPref('skipPlanWeek', current) }, 'לא השבוע'),
   );
 }
 

@@ -1,34 +1,34 @@
-/* Flat, bold and soft: cream paper, black type, pastel blocks, black pills. */
+/* White page, heavy black type, three flat pastels (yellow, lilac, mint), black pills. */
 :root {
-  --bg: #fbf8f3;
+  --bg: #ffffff;
   --card: #ffffff;
-  --ink: #141414;
-  --soft: #85807a;
-  --line: #ebe6de;
-  --btn: #141414;
+  --ink: #111111;
+  --soft: #9a9a9a;
+  --line: #ededed;
+  --btn: #111111;
   --btn-ink: #ffffff;
-  --yellow: #fff36b;
-  --lilac: #d9cbfa;
-  --lilac-soft: #efe8fd;
-  --mint: #93f0c8;
-  --mint-soft: #dcfbec;
-  --now: #ff7a59;
-  --block-ink: #141414;
-  --radius: 22px;
+  --yellow: #fff35c;
+  --lilac: #d6c8fb;
+  --mint: #8ef0c6;
+  --mint-tint: #d3f9e7;
+  --lilac-tint: #ece4fd;
+  --gray-tint: #f4f4f4;
+  --now: #111111;
+  --radius: 20px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121212;
-    --card: #1c1c1c;
-    --ink: #f4f1ec;
-    --soft: #9a958f;
-    --line: #2c2c2c;
-    --btn: #f4f1ec;
-    --btn-ink: #141414;
-    --lilac-soft: #2a2638;
-    --mint-soft: #1d3329;
+    --bg: #0d0d0d;
+    --card: #0d0d0d;
+    --ink: #f5f5f5;
+    --soft: #8a8a8a;
+    --line: #262626;
+    --btn: #f5f5f5;
+    --btn-ink: #111111;
+    --gray-tint: #1c1c1c;
+    --now: #fff35c;
     color-scheme: dark;
   }
 }
@@ -45,7 +45,7 @@ body {
   color: var(--ink);
   font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   font-size: 16px;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 body {
@@ -54,9 +54,9 @@ body {
 }
 
 #app {
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 108px);
+  padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 110px);
 }
 
 button {
@@ -70,7 +70,7 @@ button {
 }
 
 button:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 
@@ -98,106 +98,157 @@ h3 {
   text-align: center;
 }
 
-/* Small tracked labels, like section captions */
+/* Yellow-dot caption: "● השבוע" */
 .top-label,
 .block-title,
+.drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.top-label::before,
+.block-title::before,
+.drawer-title::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+/* Tracked micro labels: "סוג", "מתי", group names */
+.label,
 .group-title,
-.label {
-  font-size: 12px;
+.cal-dayname,
+.cal-gutter-label {
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink);
+  letter-spacing: 0.08em;
 }
 
 /* Header */
-.top {
+.brand-row {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+
+.brand {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.avatar-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lilac);
+  color: #111;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.hero {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 6px 0 2px;
+  line-height: 1;
+}
+
+.hero-num {
+  font-size: 76px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-unit {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hero-unit.big {
+  font-size: 56px;
+  letter-spacing: -0.04em;
+}
+
+.sub-row {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
-.top h1 {
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  margin-top: 4px;
-}
-
-.top-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.top-label::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--yellow);
-  outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-}
-
-.top-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
+.top-nav,
 .top-arrows {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
+  border: 1.5px solid var(--ink);
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--ink);
   font-size: 20px;
   line-height: 1;
+  padding-bottom: 2px;
 }
 
-/* Planning banner: the yellow bar */
+/* The one yellow bar */
+.banner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
 .banner {
   background: var(--yellow);
-  color: #141414;
-  border-radius: 16px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  color: #111;
+  border-radius: 14px;
+  padding: 18px 18px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
 }
 
-.banner .mini {
-  border-color: #141414;
-  background: transparent;
-  color: #141414;
+.chev-inline {
+  font-size: 26px;
+  line-height: 0.6;
 }
 
-.banner .mini.on {
-  background: #141414;
-  color: #ffffff;
+.banner-skip {
+  align-self: flex-start;
+  font-size: 13px;
+  color: var(--soft);
+  padding: 2px 4px;
 }
 
 /* Week calendar (Sunday on the left, like Google Calendar) */
 .cal {
-  --gutter: 36px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  --gutter: 34px;
   /* clip, not hidden, so the day header can stay sticky while scrolling */
   overflow: clip;
-  margin-inline: -6px;
+  margin-inline: -10px;
 }
 
 .cal-head,
@@ -211,38 +262,36 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--card);
-  padding: 10px 0 6px;
+  background: var(--bg);
+  padding: 8px 0 8px;
 }
 
 .cal-dayhead {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   text-align: center;
 }
 
 .cal-dayname {
-  font-size: 11px;
-  font-weight: 700;
   color: var(--soft);
 }
 
 .cal-daynum {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 19px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .cal-dayhead.today .cal-daynum {
   background: var(--btn);
   color: var(--btn-ink);
-  font-weight: 700;
 }
 
 .cal-dayhead.today .cal-dayname {
@@ -251,25 +300,27 @@ h3 {
 
 .cal-dayhead.past .cal-daynum {
   color: var(--soft);
+  font-weight: 500;
 }
 
 .cal-allday {
-  border-bottom: 1px solid var(--line);
-  min-height: 26px;
+  min-height: 24px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid var(--ink);
 }
 
 .cal-gutter-label {
-  font-size: 9px;
+  font-size: 8px;
   color: var(--soft);
   display: grid;
   place-items: center;
   text-align: center;
   line-height: 1.1;
+  letter-spacing: 0;
 }
 
 .cal-allday-cell {
-  border-left: 1px solid var(--line);
-  padding: 2px 1px 4px;
+  padding: 2px 1px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -277,16 +328,16 @@ h3 {
 }
 
 .cal-allday-cell.past {
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .chip-task,
 .chip-ev,
 .chip-nudge {
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.25;
-  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 5px;
   padding: 2px 3px;
   overflow: hidden;
   white-space: nowrap;
@@ -297,78 +348,91 @@ h3 {
 
 .chip-task {
   background: var(--c);
-  color: var(--block-ink);
+  color: #111;
 }
 
 .chip-task.done {
-  opacity: 0.45;
+  opacity: 0.4;
   text-decoration: line-through;
 }
 
 .chip-ev {
-  background: color-mix(in srgb, var(--c) 18%, var(--card));
+  background: var(--gray-tint);
   color: var(--ink);
 }
 
 .chip-nudge {
-  border: 1px dashed var(--soft);
-  color: var(--soft);
+  border: 1.5px dashed var(--ink);
 }
 
 .cal-body {
   position: relative;
-  background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 44px);
+  background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--hour));
 }
 
 .cal-gutter {
   position: relative;
-  background: var(--card);
+  background: var(--bg);
 }
 
 .cal-hour {
   position: absolute;
-  right: 5px;
+  right: 4px;
   transform: translateY(-50%);
-  font-size: 10px;
+  font-size: 9px;
+  font-weight: 500;
   color: var(--soft);
   font-variant-numeric: tabular-nums;
 }
 
 .cal-col {
   position: relative;
-  border-left: 1px solid var(--line);
   cursor: pointer;
 }
 
-.cal-col.today {
-  background: color-mix(in srgb, var(--yellow) 16%, transparent);
+.cal-col + .cal-col {
+  border-left: 1px solid var(--line);
 }
 
 .cal-col.past > .cal-block {
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .cal-block {
   position: absolute;
-  border-radius: 8px;
-  padding: 3px 4px;
+  border-radius: 6px;
+  padding: 2px 3px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.2;
+  gap: 1px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.1;
   text-align: start;
   cursor: pointer;
 }
 
 .cal-block.task {
   background: var(--c);
-  color: var(--block-ink);
+  color: #111;
+}
+
+.cal-block.type-fixed,
+.chip-task.type-fixed {
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cal-block.type-fixed,
+  .chip-task.type-fixed {
+    background: #f5f5f5;
+    color: #111;
+  }
 }
 
 .cal-block.task.done {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .cal-block.task.done .cal-block-title {
@@ -376,18 +440,18 @@ h3 {
 }
 
 .cal-block.ev {
-  background: color-mix(in srgb, var(--c) 16%, var(--card));
+  background: var(--gray-tint);
   color: var(--ink);
-  border-inline-start: 3px solid var(--c);
+  font-weight: 500;
   cursor: default;
 }
 
 .cal-block.ghost {
   border: 1.5px dashed var(--ink);
-  opacity: 0.55;
   align-items: center;
   justify-content: center;
   color: var(--ink);
+  font-weight: 600;
 }
 
 .cal-block-title {
@@ -396,8 +460,9 @@ h3 {
 }
 
 .cal-block-time {
-  font-size: 9.5px;
-  opacity: 0.75;
+  font-size: 9px;
+  font-weight: 500;
+  opacity: 0.7;
   font-variant-numeric: tabular-nums;
 }
 
@@ -422,7 +487,7 @@ h3 {
   background: var(--now);
 }
 
-/* Pill buttons */
+/* Pills */
 .mini {
   border: 1.5px solid var(--ink);
   border-radius: 999px;
@@ -438,21 +503,43 @@ h3 {
   color: var(--btn-ink);
 }
 
-/* Blocks below the calendar */
+.tag {
+  flex: none;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111;
+  white-space: nowrap;
+}
+
+.tag.yellow {
+  background: var(--yellow);
+}
+
+.tag.mint {
+  background: var(--mint);
+}
+
+/* Routines: a full mint panel */
 .block {
-  margin-top: 18px;
-  background: var(--mint-soft);
-  border-radius: var(--radius);
-  padding: 16px 16px 12px;
+  margin: 28px -20px 0;
+  background: var(--mint);
+  color: #111;
+  padding: 22px 20px 18px;
+}
+
+.block .block-title::before {
+  background: #111;
 }
 
 .block-title {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .routines {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   overflow-x: auto;
   padding-bottom: 4px;
   scrollbar-width: none;
@@ -468,31 +555,32 @@ h3 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   text-align: center;
 }
 
 .ring {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
 }
 
 .ring svg {
   display: block;
+  width: 60px;
+  height: 60px;
 }
 
 .ring-bg {
-  fill: var(--card);
-  stroke: color-mix(in srgb, var(--ink) 10%, transparent);
-  stroke-width: 4;
+  fill: #fff;
+  stroke: rgba(17, 17, 17, 0.12);
+  stroke-width: 5;
 }
 
 .ring-fg {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 4;
-  stroke-linecap: round;
+  stroke: #111;
+  stroke-width: 5;
   transition: stroke-dashoffset 0.4s ease;
 }
 
@@ -505,13 +593,14 @@ h3 {
 }
 
 .routine.add .ring-c {
-  color: var(--soft);
+  font-size: 26px;
+  font-weight: 300;
 }
 
 .routine-name {
   font-size: 13px;
-  font-weight: 500;
-  line-height: 1.25;
+  font-weight: 600;
+  line-height: 1.2;
   max-width: 80px;
   overflow: hidden;
   display: -webkit-box;
@@ -521,15 +610,14 @@ h3 {
 
 .routine-when {
   font-size: 11px;
-  color: var(--soft);
+  opacity: 0.6;
 }
 
-/* Drawer */
+/* Drawer: lilac panel, items as stacked flat cards */
 .drawer {
-  margin-top: 14px;
-  background: var(--lilac-soft);
-  border-radius: var(--radius);
-  overflow: hidden;
+  margin: 0 -20px;
+  background: var(--lilac);
+  color: #111;
 }
 
 .drawer-head {
@@ -537,87 +625,138 @@ h3 {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 16px;
+  padding: 22px 20px;
 }
 
-.drawer-title {
-  font-weight: 700;
+.drawer-title::before {
+  background: #111;
 }
 
 .drawer-head .soft {
   flex: 1;
+  color: rgba(17, 17, 17, 0.55);
   font-size: 14px;
 }
 
 .chev {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px solid var(--ink);
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  line-height: 1;
+  font-size: 26px;
+  line-height: 0.6;
   transition: transform 0.2s ease;
+  transform: rotate(-90deg);
 }
 
 .chev.up {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 
 .group {
-  margin: 0 10px 10px;
-  background: var(--card);
-  border-radius: 16px;
-  padding: 10px 14px 4px;
+  border-top: 3px solid var(--bg);
+  padding: 14px 20px 6px;
 }
 
 .group-title {
-  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  opacity: 0.65;
 }
 
 .ditem {
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.ditem:last-child {
-  border-bottom: 0;
 }
 
 .ditem-title {
   flex: 1;
   min-width: 0;
-  padding: 11px 0;
+  padding: 9px 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Always-open add bar */
+.quickbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+}
+
+.qb-panel {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quickbar.typing .qb-panel {
+  padding-bottom: 10px;
+}
+
+.qb-panel .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -16px;
+  padding-inline: 16px;
+}
+
+.qb-panel .chips::-webkit-scrollbar {
+  display: none;
+}
+
+.qb-panel .chip {
+  flex: none;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+
+.qb-row {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.qb-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: var(--gray-tint);
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 16px;
   font-weight: 500;
 }
 
-/* Floating add */
-.fab {
-  position: fixed;
-  bottom: calc(env(safe-area-inset-bottom) + 22px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
+.qb-input:focus {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.qb-add {
+  flex: none;
   background: var(--btn);
   color: var(--btn-ink);
-  font-size: 32px;
-  font-weight: 300;
-  line-height: 1;
-  text-align: center;
-  z-index: 5;
-  box-shadow: 0 0 0 4px var(--bg);
+  border-radius: 14px;
+  padding: 13px 18px;
+  font-weight: 700;
 }
 
 /* Sheets */
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(20, 20, 20, 0.3);
+  background: rgba(17, 17, 17, 0.35);
   opacity: 0;
   transition: opacity 0.2s ease;
   z-index: 10;
@@ -632,12 +771,12 @@ h3 {
   bottom: 0;
   left: 50%;
   width: 100%;
-  max-width: 560px;
+  max-width: 520px;
   max-height: 88dvh;
   overflow-y: auto;
-  background: var(--card);
+  background: var(--bg);
   border-radius: 28px 28px 0 0;
-  padding: 8px 18px calc(env(safe-area-inset-bottom) + 18px);
+  padding: 8px 20px calc(env(safe-area-inset-bottom) + 20px);
   transform: translate(-50%, 100%);
   transition: transform 0.22s ease;
   z-index: 11;
@@ -652,7 +791,7 @@ h3 {
   height: 5px;
   border-radius: 3px;
   background: var(--line);
-  margin: 2px auto 14px;
+  margin: 2px auto 16px;
 }
 
 .sheet-body {
@@ -662,15 +801,15 @@ h3 {
 }
 
 .sheet-title {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  margin-bottom: 4px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 6px;
 }
 
 .label {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .label.inline {
@@ -679,10 +818,11 @@ h3 {
 
 .field {
   width: 100%;
-  border: 1.5px solid var(--line);
-  background: var(--bg);
-  border-radius: 14px;
-  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1.5px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+  padding: 10px 2px;
   font-size: 17px;
   outline: none;
 }
@@ -692,13 +832,14 @@ h3 {
 }
 
 .field.big {
-  font-size: 19px;
-  font-weight: 500;
-  padding: 14px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding: 10px 2px 12px;
 }
 
 .field.emoji {
-  width: 64px;
+  width: 56px;
   flex: none;
   text-align: center;
 }
@@ -706,8 +847,10 @@ h3 {
 .field.time {
   width: auto;
   min-width: 110px;
-  padding: 7px 10px;
-  font-size: 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 15px;
 }
 
 textarea.field {
@@ -716,17 +859,17 @@ textarea.field {
 
 .guess {
   background: var(--yellow);
-  color: #141414;
+  color: #111;
   border-radius: 12px;
-  padding: 9px 12px;
+  padding: 12px 14px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .hint {
   font-size: 14px;
   color: var(--soft);
-  padding: 2px 4px;
+  padding: 2px;
 }
 
 .qa-dyn {
@@ -744,9 +887,9 @@ textarea.field {
 .chip {
   border: 1.5px solid var(--line);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 6px 13px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -774,7 +917,7 @@ textarea.field {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .row {
@@ -785,28 +928,33 @@ textarea.field {
 }
 
 .row.actions {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .btn {
   background: var(--btn);
   color: var(--btn-ink);
-  border-radius: 999px;
-  padding: 13px 24px;
+  border-radius: 14px;
+  padding: 15px 26px;
+  font-size: 16px;
   font-weight: 700;
   text-align: center;
+}
+
+.row.actions .btn:first-child {
+  flex: 1;
 }
 
 .btn.quiet {
   background: transparent;
   color: var(--soft);
   font-weight: 500;
+  padding-inline: 12px;
 }
 
 .btn.soft-btn {
-  background: transparent;
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
+  background: var(--yellow);
+  color: #111;
 }
 
 .btn.wide {
@@ -814,10 +962,10 @@ textarea.field {
 }
 
 .btn.big-done {
-  font-size: 18px;
-  padding: 16px;
+  font-size: 19px;
+  padding: 18px;
   background: var(--mint);
-  color: #141414;
+  color: #111;
 }
 
 .stepper {
@@ -825,12 +973,12 @@ textarea.field {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .stepper .mini {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   font-size: 20px;
   text-align: center;
@@ -839,11 +987,12 @@ textarea.field {
 .stepper-value {
   min-width: 110px;
   text-align: center;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .settings-block {
-  padding: 12px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -867,7 +1016,7 @@ textarea.field {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 100px);
+  bottom: calc(env(safe-area-inset-bottom) + 84px);
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -880,9 +1029,9 @@ textarea.field {
   background: var(--btn);
   color: var(--btn-ink);
   border-radius: 999px;
-  padding: 10px 18px;
+  padding: 11px 20px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -890,7 +1039,7 @@ textarea.field {
 }
 
 .toast-action {
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: underline;
 }
 

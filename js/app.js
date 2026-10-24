@@ -6,7 +6,7 @@ import { WeekView } from './week.js';
 import { RoutinesView } from './routinesView.js';
 import { DrawerView } from './drawer.js';
 import { PlanBanner } from './planning.js';
-import { openQuickAdd } from './quickAdd.js';
+import { mountQuickBar } from './quickAdd.js';
 import { openSettings, EVENTS_CHANGED } from './settings.js';
 import { findSuggestion } from './suggest.js';
 
@@ -45,36 +45,46 @@ function render() {
         render();
       },
     }),
-    h('button', { class: 'fab', 'aria-label': 'הוספה מהירה', onclick: () => openQuickAdd() }, '+'),
   ];
   document.getElementById('app').replaceChildren(...parts.filter(Boolean));
 }
 
+// Like a wealth screen: small dotted label, one huge number, a quiet subtitle.
 function Header(today) {
   const current = startOfWeek(today);
   const offset = daysBetween(current, ui.weekStart) / 7;
   const title = offset === 0 ? 'השבוע' : offset === 1 ? 'שבוע הבא' : offset === -1 ? 'שבוע שעבר' : 'שבוע';
+  const end = addDays(ui.weekStart, 7);
+  const planned = getState().tasks.filter((t) => t.date >= ui.weekStart && t.date < end && t.type !== 'marker').length;
   return h(
     'header',
     { class: 'top' },
     h(
       'div',
-      { class: 'top-title' },
-      h('div', { class: 'top-label' }, title),
-      h('h1', {}, weekRangeLabel(ui.weekStart)),
+      { class: 'brand-row' },
+      h('div', { class: 'brand' }, 'רגוע'),
+      h('button', { class: 'avatar-btn', 'aria-label': 'הגדרות', onclick: openSettings }, '⚙︎'),
     ),
+    h('div', { class: 'top-label' }, title),
+    planned
+      ? h('h1', { class: 'hero' }, h('span', { class: 'hero-num' }, planned), h('span', { class: 'hero-unit' }, planned === 1 ? 'דבר טוב' : 'דברים טובים'))
+      : h('h1', { class: 'hero' }, h('span', { class: 'hero-unit big' }, 'שבוע פתוח')),
     h(
       'div',
-      { class: 'top-nav' },
-      offset !== 0 && h('button', { class: 'mini', onclick: () => goWeek(current) }, 'להשבוע'),
-      // Arrows follow the calendar grid, which runs Sunday-left like Google Calendar.
+      { class: 'sub-row' },
+      h('span', { class: 'soft' }, weekRangeLabel(ui.weekStart)),
       h(
         'div',
-        { class: 'top-arrows', dir: 'ltr' },
-        h('button', { class: 'icon-btn', 'aria-label': 'שבוע קודם', onclick: () => goWeek(addDays(ui.weekStart, -7)) }, '‹'),
-        h('button', { class: 'icon-btn', 'aria-label': 'שבוע הבא', onclick: () => goWeek(addDays(ui.weekStart, 7)) }, '›'),
+        { class: 'top-nav' },
+        offset !== 0 && h('button', { class: 'mini', onclick: () => goWeek(current) }, 'להשבוע'),
+        // Arrows follow the calendar grid, which runs Sunday-left like Google Calendar.
+        h(
+          'div',
+          { class: 'top-arrows', dir: 'ltr' },
+          h('button', { class: 'icon-btn', 'aria-label': 'שבוע קודם', onclick: () => goWeek(addDays(ui.weekStart, -7)) }, '‹'),
+          h('button', { class: 'icon-btn', 'aria-label': 'שבוע הבא', onclick: () => goWeek(addDays(ui.weekStart, 7)) }, '›'),
+        ),
       ),
-      h('button', { class: 'icon-btn', 'aria-label': 'הגדרות', onclick: openSettings }, '⚙︎'),
     ),
   );
 }
@@ -121,6 +131,7 @@ window.addEventListener(EVENTS_CHANGED, loadEvents);
 load();
 subscribe(render);
 gcal.preload();
+mountQuickBar(document.getElementById('quickbar'));
 render();
 loadEvents();
 

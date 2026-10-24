@@ -12,9 +12,9 @@ export function DrawerView({ open, onToggle }) {
   const head = h(
     'button',
     { class: 'drawer-head', onclick: onToggle, 'aria-expanded': String(open) },
-    h('span', { class: 'drawer-title' }, '🧺 במגירה'),
+    h('span', { class: 'drawer-title' }, 'במגירה'),
     h('span', { class: 'soft' }, countLabel(items.length)),
-    h('span', { class: `chev${open ? ' up' : ''}`, 'aria-hidden': 'true' }, '⌄'),
+    h('span', { class: `chev${open ? ' up' : ''}`, 'aria-hidden': 'true' }, '‹'),
   );
   if (!open) return h('section', { class: 'drawer' }, head);
   const groups = TYPE_ORDER.map((k) => [k, items.filter((t) => t.type === k)]).filter(([, l]) => l.length);
@@ -39,7 +39,7 @@ function DrawerItem(t) {
     { class: 'ditem' },
     h('button', { class: 'ditem-title', onclick: () => openTaskEditor(t.id) }, t.title),
     t.type === 'buy'
-      ? h('button', { class: 'mini', onclick: () => setDone(t.id, true) }, 'קניתי')
-      : h('button', { class: 'mini', onclick: () => openScheduleSheet(t.id) }, 'לשבץ'),
+      ? h('button', { class: 'tag mint', onclick: () => setDone(t.id, true) }, 'קניתי ✓')
+      : h('button', { class: 'tag yellow', onclick: () => openScheduleSheet(t.id) }, '+ ליומן'),
   );
 }

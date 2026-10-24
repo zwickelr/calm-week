@@ -1,14 +1,14 @@
-// Pastel block colors; text on them is always dark.
+// Only the three brand pastels (yellow, lilac, mint), their light tints, gray and black.
 export const TYPES = {
-  errand: { emoji: '🩺', label: 'סידורים ותורים', color: '#b9dcff' },
-  sport: { emoji: '🏃', label: 'ספורט', color: '#93f0c8' },
-  social: { emoji: '☕', label: 'כיף עם אנשים', color: '#ffc8a8' },
-  fixed: { emoji: '🔒', label: 'קבוע ולא זז', color: '#d9cbfa' },
-  solo: { emoji: '🎨', label: 'כיף לבד', color: '#fff36b' },
-  marker: { emoji: '📌', label: 'סימון ביומן', color: '#e6e1d8' },
-  someday: { emoji: '🌱', label: 'יום אחד', color: '#c9f5a6' },
-  idea: { emoji: '💡', label: 'רעיונות', color: '#fff9b8' },
-  buy: { emoji: '🛒', label: 'לקנות', color: '#ffd6ec' },
+  errand: { emoji: '🩺', label: 'סידורים ותורים', color: '#d6c8fb' },
+  sport: { emoji: '🏃', label: 'ספורט', color: '#8ef0c6' },
+  social: { emoji: '☕', label: 'כיף עם אנשים', color: '#fff35c' },
+  fixed: { emoji: '🔒', label: 'קבוע ולא זז', color: '#141414' },
+  solo: { emoji: '🎨', label: 'כיף לבד', color: '#ece4fd' },
+  marker: { emoji: '📌', label: 'סימון ביומן', color: '#efefef' },
+  someday: { emoji: '🌱', label: 'יום אחד', color: '#d3f9e7' },
+  idea: { emoji: '💡', label: 'רעיונות', color: '#fff9b3' },
+  buy: { emoji: '🛒', label: 'לקנות', color: '#efefef' },
 };
 
 export const TYPE_ORDER = Object.keys(TYPES);

@@ -14,7 +14,7 @@ export function RoutinesView({ today }) {
   return h(
     'section',
     { class: 'block' },
-    h('h2', { class: 'block-title' }, '🔁 שגרות'),
+    h('h2', { class: 'block-title' }, 'שגרות'),
     h(
       'div',
       { class: 'routines' },
