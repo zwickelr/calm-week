@@ -1,13 +1,14 @@
+// Pastel block colors; text on them is always dark.
 export const TYPES = {
-  errand: { emoji: '🩺', label: 'סידורים ותורים', color: '#9dbfd6' },
-  sport: { emoji: '🏃', label: 'ספורט', color: '#a5cdaa' },
-  social: { emoji: '☕', label: 'כיף עם אנשים', color: '#eab896' },
-  fixed: { emoji: '🔒', label: 'קבוע ולא זז', color: '#cfadd0' },
-  solo: { emoji: '🎨', label: 'כיף לבד', color: '#ead08c' },
-  marker: { emoji: '📌', label: 'סימון ביומן', color: '#bfbedd' },
-  someday: { emoji: '🌱', label: 'יום אחד', color: '#b3d6a8' },
-  idea: { emoji: '💡', label: 'רעיונות', color: '#f1dc98' },
-  buy: { emoji: '🛒', label: 'לקנות', color: '#a6ccd6' },
+  errand: { emoji: '🩺', label: 'סידורים ותורים', color: '#b9dcff' },
+  sport: { emoji: '🏃', label: 'ספורט', color: '#93f0c8' },
+  social: { emoji: '☕', label: 'כיף עם אנשים', color: '#ffc8a8' },
+  fixed: { emoji: '🔒', label: 'קבוע ולא זז', color: '#d9cbfa' },
+  solo: { emoji: '🎨', label: 'כיף לבד', color: '#fff36b' },
+  marker: { emoji: '📌', label: 'סימון ביומן', color: '#e6e1d8' },
+  someday: { emoji: '🌱', label: 'יום אחד', color: '#c9f5a6' },
+  idea: { emoji: '💡', label: 'רעיונות', color: '#fff9b8' },
+  buy: { emoji: '🛒', label: 'לקנות', color: '#ffd6ec' },
 };
 
 export const TYPE_ORDER = Object.keys(TYPES);

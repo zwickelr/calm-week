@@ -8,7 +8,7 @@ import { openSheet, toast } from './sheet.js';
 import { TypeChips, WhenChips, TimeField } from './chips.js';
 
 // One line, Enter, done. The guess shows underneath and any chip tap overrides it.
-export function openQuickAdd({ date } = {}) {
+export function openQuickAdd({ date, time } = {}) {
   let text = '';
   const fresh = () => ({ type: undefined, date, time: undefined });
   let over = fresh();
@@ -22,7 +22,8 @@ export function openQuickAdd({ date } = {}) {
       ...p,
       type: over.type ?? p.type,
       date: d,
-      time: d ? (over.time !== undefined ? over.time : p.time) : null,
+      // A tapped hour is only a default: a time typed in the text wins.
+      time: d ? (over.time !== undefined ? over.time : (p.time ?? time ?? null)) : null,
     };
   };
 

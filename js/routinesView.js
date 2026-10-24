@@ -51,7 +51,7 @@ function Ring(frac, center) {
   return wrap;
 }
 
-function openRoutineSheet(id) {
+export function openRoutineSheet(id) {
   const r = id ? routineById(id) : null;
   const draft = r ? { ...r } : { title: '', emoji: '🔁', everyDays: 7 };
   openSheet((close) => {

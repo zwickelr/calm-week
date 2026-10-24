@@ -1,6 +1,6 @@
 import { h } from './dom.js';
 import { load, subscribe, getState } from './store.js';
-import { todayStr, startOfWeek, addDays, shortDate, daysBetween } from './dates.js';
+import { todayStr, startOfWeek, addDays, daysBetween, weekRangeLabel } from './dates.js';
 import * as gcal from './gcal.js';
 import { WeekView } from './week.js';
 import { RoutinesView } from './routinesView.js';
@@ -21,6 +21,7 @@ const ui = {
 function render() {
   const today = todayStr();
   const suggestion = findSuggestion(getState(), ui.events, ui.weekStart, today, ui.skip);
+  ui.suggestion = suggestion;
   const parts = [
     Header(today),
     PlanBanner({ weekStart: ui.weekStart, today }),
@@ -32,7 +33,9 @@ function render() {
       onSkip: () => {
         ui.skip += 1;
         render();
+        return ui.suggestion;
       },
+      onWeek: (days) => goWeek(addDays(ui.weekStart, days)),
     }),
     RoutinesView({ today }),
     DrawerView({
@@ -57,15 +60,20 @@ function Header(today) {
     h(
       'div',
       { class: 'top-title' },
-      h('h1', {}, title),
-      h('div', { class: 'soft small' }, `${shortDate(ui.weekStart)} – ${shortDate(addDays(ui.weekStart, 6))}`),
+      h('div', { class: 'top-label' }, title),
+      h('h1', {}, weekRangeLabel(ui.weekStart)),
     ),
     h(
       'div',
       { class: 'top-nav' },
       offset !== 0 && h('button', { class: 'mini', onclick: () => goWeek(current) }, 'להשבוע'),
-      h('button', { class: 'icon-btn', 'aria-label': 'שבוע קודם', onclick: () => goWeek(addDays(ui.weekStart, -7)) }, '→'),
-      h('button', { class: 'icon-btn', 'aria-label': 'שבוע הבא', onclick: () => goWeek(addDays(ui.weekStart, 7)) }, '←'),
+      // Arrows follow the calendar grid, which runs Sunday-left like Google Calendar.
+      h(
+        'div',
+        { class: 'top-arrows', dir: 'ltr' },
+        h('button', { class: 'icon-btn', 'aria-label': 'שבוע קודם', onclick: () => goWeek(addDays(ui.weekStart, -7)) }, '‹'),
+        h('button', { class: 'icon-btn', 'aria-label': 'שבוע הבא', onclick: () => goWeek(addDays(ui.weekStart, 7)) }, '›'),
+      ),
       h('button', { class: 'icon-btn', 'aria-label': 'הגדרות', onclick: openSettings }, '⚙︎'),
     ),
   );

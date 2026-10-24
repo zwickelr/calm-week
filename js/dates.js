@@ -40,6 +40,16 @@ export function dayLabel(s, today) {
   return `${HEB_DAYS[dow(s)]} ${shortDate(s)}`;
 }
 
+const HEB_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
+// "25–31 באוקטובר", or "29 בנובמבר – 5 בדצמבר" across months.
+export function weekRangeLabel(start) {
+  const a = fromStr(start);
+  const b = fromStr(addDays(start, 6));
+  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ב${HEB_MONTHS[a.getMonth()]}`;
+  return `${a.getDate()} ב${HEB_MONTHS[a.getMonth()]} – ${b.getDate()} ב${HEB_MONTHS[b.getMonth()]}`;
+}
+
 export function nowHM() {
   const d = new Date();
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;

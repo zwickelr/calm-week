@@ -1,7 +1,8 @@
-import { weekDays, dow, nowHM } from './dates.js';
-import { SUGGEST_TYPES } from './types.js';
+import { h, fill } from './dom.js';
+import { weekDays, dow, nowHM, HEB_DAYS } from './dates.js';
+import { SUGGEST_TYPES, TYPES } from './types.js';
 import { editTask, prefs, setPref } from './actions.js';
-import { toast } from './sheet.js';
+import { openSheet, toast } from './sheet.js';
 
 // Gentle windows worth filling: weekday evenings, weekend late mornings and afternoons.
 const WINDOWS = {
@@ -45,7 +46,7 @@ export function findSuggestion(state, events, weekStart, today, skip) {
       if (day === today && nowHM() >= start) continue;
       if (busy(day, start, end, state.tasks, events)) continue;
       const task = pool[(hash(key) + skip) % pool.length];
-      return { key, date: day, start, label, task, weekStart };
+      return { key, date: day, start, end, label, task, weekStart };
     }
   }
   return null;
@@ -61,4 +62,60 @@ export function acceptSuggestion(sg) {
 
 export function dismissSuggestion(sg) {
   setPref('dismissed', { ...(prefs().dismissed ?? {}), [sg.key]: 1 });
+}
+
+// nextSuggestion() advances to another idea and returns it (or null).
+export function openSuggestionSheet(first, nextSuggestion) {
+  let sg = first;
+  openSheet((close) => {
+    const body = h('div', { class: 'sheet-body' });
+    const paint = () => {
+      if (!sg) return close();
+      const type = TYPES[sg.task.type];
+      fill(
+        body,
+        h('div', { class: 'soft small' }, `${HEB_DAYS[dow(sg.date)]} ${sg.label} · ${sg.start}–${sg.end}`),
+        h('h2', { class: 'sheet-title' }, `יש פה זמן פנוי. אולי ${type.emoji} ${sg.task.title}?`),
+        h(
+          'div',
+          { class: 'row actions' },
+          h(
+            'button',
+            {
+              class: 'btn',
+              onclick: () => {
+                acceptSuggestion(sg);
+                close();
+              },
+            },
+            'יאללה',
+          ),
+          h(
+            'button',
+            {
+              class: 'btn soft-btn',
+              onclick: () => {
+                sg = nextSuggestion();
+                paint();
+              },
+            },
+            'משהו אחר',
+          ),
+          h(
+            'button',
+            {
+              class: 'btn quiet',
+              onclick: () => {
+                dismissSuggestion(sg);
+                close();
+              },
+            },
+            'לא עכשיו',
+          ),
+        ),
+      );
+    };
+    paint();
+    return body;
+  });
 }
