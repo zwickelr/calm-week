@@ -55,7 +55,7 @@ export function guessType(title, hasDate) {
 
 export function parseQuick(input, today) {
   let s = ` ${input.trim()} `;
-  const out = { title: '', type: null, date: null, time: null, everyDays: null };
+  const out = { title: '', type: null, date: null, time: null };
   const take = (regex, fn) => {
     const m = s.match(regex);
     if (!m) return false;
@@ -63,12 +63,6 @@ export function parseQuick(input, today) {
     fn(m);
     return true;
   };
-
-  take(re('כל\\s+(יום|יומיים|שבוע|שבועיים|חודש|(\\d+)\\s*(ימים|יום|שבועות|שבוע))'), (m) => {
-    const fixed = { יום: 1, יומיים: 2, שבוע: 7, שבועיים: 14, חודש: 30 };
-    if (m[3]) out.everyDays = Number(m[3]) * (m[4].startsWith('שבוע') ? 7 : 1);
-    else out.everyDays = fixed[m[2]];
-  });
 
   take(re('(?:ב-?)?(\\d{1,2})[./](\\d{1,2})'), (m) => {
     const t = fromStr(today);

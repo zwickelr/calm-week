@@ -21,8 +21,4 @@ for (const [input, want] of cases) {
   const got = parseQuick(input, today);
   for (const [k, v] of Object.entries(want)) assert.equal(got[k], v, `${input} → ${k}: ${JSON.stringify(got)}`);
 }
-const r = parseQuick('לקפל כביסה כל 3 ימים', today);
-assert.equal(r.everyDays, 3); assert.equal(r.title, 'לקפל כביסה');
-assert.equal(parseQuick('טיול עם ג׳סי כל יומיים', today).everyDays, 2);
-assert.equal(parseQuick('לנקות את הדירה כל שבוע', today).everyDays, 7);
-console.log(`ok: ${cases.length + 3} cases`);
+console.log(`ok: ${cases.length} cases`);

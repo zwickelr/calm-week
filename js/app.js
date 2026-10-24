@@ -3,7 +3,6 @@ import { load, subscribe, getState } from './store.js';
 import { todayStr, startOfWeek, addDays, daysBetween, weekRangeLabel } from './dates.js';
 import * as gcal from './gcal.js';
 import { WeekView } from './week.js';
-import { RoutinesView } from './routinesView.js';
 import { DrawerView } from './drawer.js';
 import { PlanBanner } from './planning.js';
 import { mountQuickBar } from './quickAdd.js';
@@ -15,7 +14,6 @@ const ui = {
   weekStart: startOfWeek(todayStr()),
   events: [],
   skip: 0,
-  drawerOpen: false,
 };
 
 function render() {
@@ -37,14 +35,7 @@ function render() {
       },
       onWeek: (days) => goWeek(addDays(ui.weekStart, days)),
     }),
-    RoutinesView({ today }),
-    DrawerView({
-      open: ui.drawerOpen,
-      onToggle: () => {
-        ui.drawerOpen = !ui.drawerOpen;
-        render();
-      },
-    }),
+    DrawerView(),
   ];
   document.getElementById('app').replaceChildren(...parts.filter(Boolean));
 }

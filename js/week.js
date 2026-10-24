@@ -4,7 +4,6 @@ import { weekDays, dow, fromStr, nowHM } from './dates.js';
 import { TYPES } from './types.js';
 import { openTaskEditor } from './editor.js';
 import { openQuickAdd } from './quickAdd.js';
-import { dueRoutines, openRoutineSheet } from './routinesView.js';
 import { openSuggestionSheet } from './suggest.js';
 import { pad } from './util.js';
 
@@ -57,10 +56,6 @@ function AllDayCell(day, ctx) {
         t.title,
       ),
     ),
-    day === ctx.today &&
-      dueRoutines(day).map((r) =>
-        h('button', { class: 'chip-nudge', dir: 'auto', 'aria-label': `אולי היום: ${r.title}`, onclick: () => openRoutineSheet(r.id) }, `${r.emoji} ${r.title}?`),
-      ),
   );
 }
 

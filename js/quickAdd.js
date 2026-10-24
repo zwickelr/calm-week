@@ -1,9 +1,9 @@
 import { h, fill } from './dom.js';
-import { todayStr, dayLabel, addDays, dow, HEB_DAYS, shortDate } from './dates.js';
+import { todayStr, addDays, shortDate } from './dates.js';
 import { TYPES, TYPE_ORDER } from './types.js';
-import { everyLabel, pad } from './util.js';
+import { pad } from './util.js';
 import { parseQuick } from './parse.js';
-import { addTask, addRoutine } from './actions.js';
+import { addTask } from './actions.js';
 import { toast } from './sheet.js';
 
 // Always-open add bar at the bottom: type, tap "הוספה" (or Enter). Tapping
@@ -45,10 +45,8 @@ function paint() {
   dock.classList.toggle('typing', open);
   fill(
     panel,
-    open && r.everyDays && h('div', { class: 'guess' }, Guess(r, today)),
     // One row of three dropdowns showing the guess; change any of them.
     open &&
-      !r.everyDays &&
       h(
         'div',
         { class: 'qb-selects' },
@@ -77,14 +75,12 @@ function paint() {
 
 const typeOptions = () => TYPE_ORDER.map((k) => [k, `${TYPES[k].emoji} ${TYPES[k].label}`]);
 
+// Plain dates in order, a month ahead; a typed date further out is added in its place.
 function dayOptions(today, date) {
-  const opts = [['', 'בלי יום']];
-  for (let i = 0; i < 14; i++) {
-    const d = addDays(today, i);
-    opts.push([d, i < 7 ? dayLabel(d, today) : `${HEB_DAYS[dow(d)]} ${shortDate(d)}`]);
-  }
-  if (date && !opts.some(([v]) => v === date)) opts.push([date, `${HEB_DAYS[dow(date)]} ${shortDate(date)}`]);
-  return opts;
+  const dates = Array.from({ length: 31 }, (_, i) => addDays(today, i));
+  if (date && !dates.includes(date)) dates.push(date);
+  dates.sort();
+  return [['', 'בלי יום'], ...dates.map((d) => [d, shortDate(d)])];
 }
 
 function timeOptions(time) {
@@ -109,13 +105,8 @@ function Select(label, options, value, onChange, disabled = false) {
 function submit() {
   if (!text.trim()) return;
   const r = result();
-  if (r.everyDays) {
-    addRoutine({ title: r.title, everyDays: r.everyDays });
-    toast('נוספה שגרה 🔁');
-  } else {
-    addTask({ title: r.title, type: r.type, date: r.date, time: r.time });
-    toast(r.date ? 'נכנס ליומן 🌿' : 'נכנס למגירה 🧺');
-  }
+  addTask({ title: r.title, type: r.type, date: r.date, time: r.time });
+  toast(r.date ? 'נכנס ליומן 🌿' : 'נכנס למגירה 🧺');
   reset();
   paint();
   input.focus();
@@ -172,13 +163,7 @@ export function mountQuickBar(root) {
 export function openQuickAdd({ date, time } = {}) {
   preset = { date, time };
   over = { type: undefined, date: undefined, time: undefined };
-  input.placeholder = date ? `מה ב${dayLabel(date, todayStr())}${time ? ` ב-${time}` : ''}?` : PLACEHOLDER;
+  input.placeholder = date ? `מה ב-${shortDate(date)}${time ? ` ב-${time}` : ''}?` : PLACEHOLDER;
   paint();
   input.focus();
-}
-
-function Guess(r, today) {
-  if (r.everyDays) return `🔁 ${r.title} · ${everyLabel(r.everyDays)}`;
-  const when = r.date ? ` · ${dayLabel(r.date, today)}${r.time ? ` ${r.time}` : ''}` : ' · למגירה';
-  return `${TYPES[r.type].emoji} ${r.title}${when}`;
 }

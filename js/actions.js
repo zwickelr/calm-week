@@ -1,6 +1,5 @@
-import { update, getState, taskById, routineById } from './store.js';
+import { update, getState, taskById } from './store.js';
 import { uid } from './util.js';
-import { todayStr } from './dates.js';
 import * as gcal from './gcal.js';
 import { toast } from './sheet.js';
 
@@ -45,28 +44,6 @@ export function removeTask(id) {
   });
   if (t?.gEventId) gcal.deleteEvent(t.gEventId).catch(() => {});
   toast('נמחק', { action: 'ביטול', onAction: () => addTask({ ...t, gEventId: null }) });
-}
-
-export function addRoutine(fields) {
-  update((s) => s.routines.push({ id: uid(), emoji: '🔁', everyDays: 7, lastDone: todayStr(), ...fields }));
-}
-
-export function editRoutine(id, patch) {
-  update((s) => Object.assign(s.routines.find((r) => r.id === id), patch));
-}
-
-export function removeRoutine(id) {
-  const r = routineById(id);
-  update((s) => {
-    s.routines = s.routines.filter((x) => x.id !== id);
-  });
-  toast('השגרה נמחקה', { action: 'ביטול', onAction: () => update((s) => s.routines.push(r)) });
-}
-
-export function routineDone(id) {
-  const before = routineById(id).lastDone;
-  editRoutine(id, { lastDone: todayStr() });
-  toast('יופי 🌿', { action: 'ביטול', onAction: () => editRoutine(id, { lastDone: before }) });
 }
 
 export function setPref(key, value) {

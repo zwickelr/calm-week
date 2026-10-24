@@ -521,111 +521,18 @@ h3 {
   background: var(--mint);
 }
 
-/* Routines: a full mint panel */
-.block {
-  margin: 28px -20px 0;
-  background: var(--mint);
-  color: #111;
-  padding: 22px 20px 18px;
-}
-
-.block .block-title::before {
-  background: #111;
-}
-
-.block-title {
-  margin-bottom: 16px;
-}
-
-.routines {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.routines::-webkit-scrollbar {
-  display: none;
-}
-
-.routine {
-  flex: none;
-  width: 80px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
-}
-
-.ring {
-  position: relative;
-  width: 60px;
-  height: 60px;
-}
-
-.ring svg {
-  display: block;
-  width: 60px;
-  height: 60px;
-}
-
-.ring-bg {
-  fill: #fff;
-  stroke: rgba(17, 17, 17, 0.12);
-  stroke-width: 5;
-}
-
-.ring-fg {
-  fill: none;
-  stroke: #111;
-  stroke-width: 5;
-  transition: stroke-dashoffset 0.4s ease;
-}
-
-.ring-c {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-}
-
-.routine.add .ring-c {
-  font-size: 26px;
-  font-weight: 300;
-}
-
-.routine-name {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  max-width: 80px;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.routine-when {
-  font-size: 11px;
-  opacity: 0.6;
-}
-
-/* Drawer: lilac panel, items as stacked flat cards */
+/* Drawer: lilac panel, every list open, each with its own add row */
 .drawer {
-  margin: 0 -20px;
+  margin: 28px -20px 0;
   background: var(--lilac);
   color: #111;
 }
 
 .drawer-head {
-  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 22px 20px;
+  padding: 22px 20px 16px;
 }
 
 .drawer-title::before {
@@ -636,17 +543,6 @@ h3 {
   flex: 1;
   color: rgba(17, 17, 17, 0.55);
   font-size: 14px;
-}
-
-.chev {
-  font-size: 26px;
-  line-height: 0.6;
-  transition: transform 0.2s ease;
-  transform: rotate(-90deg);
-}
-
-.chev.up {
-  transform: rotate(90deg);
 }
 
 .group {
@@ -666,6 +562,51 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.dadd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 8px;
+}
+
+.dadd-plus {
+  font-size: 20px;
+  font-weight: 300;
+  opacity: 0.5;
+  width: 14px;
+  text-align: center;
+}
+
+.dadd-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1.5px solid rgba(17, 17, 17, 0.15);
+  background: transparent;
+  outline: none;
+  padding: 8px 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #111;
+}
+
+.dadd-input::placeholder {
+  color: rgba(17, 17, 17, 0.4);
+}
+
+.dadd-input:focus {
+  border-color: #111;
+}
+
+.tag.black {
+  background: #111;
+  color: #fff;
+}
+
+.tag[hidden] {
+  display: none;
 }
 
 .ditem-title {

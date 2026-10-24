@@ -12,7 +12,7 @@ export function load() {
   } catch {
     state = null;
   }
-  if (!state) state = seed(todayStr());
+  if (!state) state = seed();
   state.prefs ??= {};
   rollover(todayStr());
   save();
@@ -28,7 +28,7 @@ export function update(fn) {
 }
 
 export function replaceAll(next) {
-  state = { tasks: [], routines: [], ...next, prefs: next.prefs ?? {} };
+  state = { tasks: [], ...next, prefs: next.prefs ?? {} };
   save();
   subs.forEach((s) => s(state));
 }
@@ -39,7 +39,6 @@ export function subscribe(fn) {
 }
 
 export const taskById = (id) => state.tasks.find((t) => t.id === id);
-export const routineById = (id) => state.routines.find((r) => r.id === id);
 
 function save() {
   try {
