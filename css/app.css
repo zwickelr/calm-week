@@ -98,28 +98,6 @@ h3 {
   text-align: center;
 }
 
-/* Yellow-dot caption: "● השבוע" */
-.top-label,
-.block-title,
-.drawer-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 19px;
-  font-weight: 500;
-}
-
-.top-label::before,
-.block-title::before,
-.drawer-title::before {
-  content: '';
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--yellow);
-}
-
 /* Tracked micro labels: "סוג", "מתי", group names */
 .label,
 .group-title,
@@ -130,65 +108,19 @@ h3 {
   letter-spacing: 0.08em;
 }
 
-/* Header */
-.brand-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 26px;
-}
-
-.brand {
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-}
-
-.avatar-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--lilac);
-  color: #111;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-}
-
-.hero {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 6px 0 2px;
-  line-height: 1;
-}
-
-.hero-num {
-  font-size: 76px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero-unit {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.hero-unit.big {
-  font-size: 56px;
-  letter-spacing: -0.04em;
-}
-
+/* Header: the week and its arrows */
 .sub-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 18px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.week-range {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .top-nav,
@@ -526,23 +458,6 @@ h3 {
   margin: 28px -20px 0;
   background: var(--lilac);
   color: #111;
-}
-
-.drawer-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 22px 20px 16px;
-}
-
-.drawer-title::before {
-  background: #111;
-}
-
-.drawer-head .soft {
-  flex: 1;
-  color: rgba(17, 17, 17, 0.55);
-  font-size: 14px;
 }
 
 .group {
@@ -955,26 +870,6 @@ textarea.field {
   text-align: center;
   font-size: 18px;
   font-weight: 700;
-}
-
-.settings-block {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.settings-block:last-child {
-  border-bottom: 0;
-}
-
-.settings-block p {
-  margin: 0;
-}
-
-.hidden-file {
-  display: none;
 }
 
 /* Toast */

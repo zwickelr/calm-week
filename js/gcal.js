@@ -5,7 +5,8 @@ import { addDays, addMinutes, toStr } from './dates.js';
 import { hm } from './util.js';
 
 // Google Calendar straight from the browser: reads every calendar, writes tasks into "שלי".
-const SCOPE = 'https://www.googleapis.com/auth/calendar';
+// Calendar, plus a hidden app-only folder in Drive for the automatic backup.
+const SCOPE = 'https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com/calendar/v3';
 const TOKEN_KEY = 'calm-week-gtoken';
 const EVER_KEY = 'calm-week-gconnected';
@@ -56,6 +57,14 @@ export function disconnect() {
   if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token.v);
   token = null;
   [TOKEN_KEY, EVER_KEY, MINE_KEY].forEach((k) => localStorage.removeItem(k));
+}
+
+// Authorized fetch for other Google APIs (the Drive backup).
+export async function authFetch(url, init = {}) {
+  if (!isConnected()) throw Object.assign(new Error('auth'), { status: 401 });
+  const res = await fetch(url, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token.v}` } });
+  if (!res.ok) throw Object.assign(new Error(`google ${res.status}`), { status: res.status });
+  return res;
 }
 
 async function api(path, { method = 'GET', body, query } = {}) {

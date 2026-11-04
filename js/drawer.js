@@ -4,8 +4,6 @@ import { TYPES, TYPE_ORDER } from './types.js';
 import { addTask, setDone } from './actions.js';
 import { openTaskEditor, openScheduleSheet } from './editor.js';
 
-const countLabel = (n) => (n === 0 ? 'ריקה ונעימה' : n === 1 ? 'דבר טוב אחד' : `${n} דברים טובים`);
-
 // Typed-but-unsaved text per list survives re-renders; which list to refocus after adding.
 const drafts = {};
 let refocus = null;
@@ -16,12 +14,6 @@ export function DrawerView() {
   return h(
     'section',
     { class: 'drawer' },
-    h(
-      'div',
-      { class: 'drawer-head' },
-      h('span', { class: 'drawer-title' }, 'במגירה'),
-      h('span', { class: 'soft' }, countLabel(items.length)),
-    ),
     TYPE_ORDER.map((k) => List(k, items.filter((t) => t.type === k))),
   );
 }

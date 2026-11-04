@@ -12,7 +12,7 @@ export function load() {
   } catch {
     state = null;
   }
-  if (!state) state = seed();
+  if (!state) state = { ...seed(), seeded: true, savedAt: 0 };
   state.prefs ??= {};
   rollover(todayStr());
   save();
@@ -23,7 +23,7 @@ export const getState = () => state;
 
 export function update(fn) {
   fn(state);
-  save();
+  save(true);
   subs.forEach((s) => s(state));
 }
 
@@ -40,7 +40,12 @@ export function subscribe(fn) {
 
 export const taskById = (id) => state.tasks.find((t) => t.id === id);
 
-function save() {
+// savedAt only moves on real changes, so the backup can tell which copy is newer.
+function save(changed = false) {
+  if (changed) {
+    state.savedAt = Date.now();
+    delete state.seeded;
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
