@@ -29,9 +29,10 @@ No general "+" anywhere: things are added where they belong.
   כיף לעשות (fun to-dos, lime), סידורים (not-fun to-dos, lilac), סופר (groceries, white),
   כיף לקנות (fun things to buy; color being chosen, see below; she disliked peach and turquoise), then her own lists (`state.lists`, "+ רשימה חדשה" at the
   bottom; a custom list has a trash button). Tapping a list's title cycles its color through
-  `LIST_COLORS` (hex colors she is trying out, then the brand cards). She is testing #FFAD99, #FFB5A7,
-  #FFD670, #FFE082 on כיף לקנות in place of the turquoise (prefs.buyColorTest); it shows the hex code
-  until she picks one (then drop `showColor`). Each list has an add row; the round ✓ shows only
+  `LIST_COLORS` (hex colors she is trying out, then the brand cards). She tried #FFAD99, #FFB5A7, #FFD670,
+  #FFE082 and liked turquoise best, but darker and more saturated; now trying #7FDED0, #5BD3C3,
+  #A8EDE3, #C3EFE8 on כיף לקנות (prefs.buyTealTest). It shows the hex code until she picks one
+  (then drop `showColor`). Each list has an add row; the round ✓ shows only
   once something is typed. Ticking hides the item (toast with ביטול); there is no "done" section.
   Slide a row right to reveal a trash button (`SwipeRow` in `ui.js`). To-dos open a details window
   (due date, priority, steps, notes, "להפוך לאירוע ביומן" which marks the task done); shopping

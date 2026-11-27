@@ -107,6 +107,12 @@ export function migrate(s) {
     if (buy) Object.assign(buy, { card: '#FFAD99', showColor: true });
     s.prefs.buyColorTest = true;
   }
+  // She liked the turquoise best, but darker and more saturated: now trying turquoise shades.
+  if (!s.prefs.buyTealTest) {
+    const buy = s.lists.find((l) => l.key === 'buy');
+    if (buy) Object.assign(buy, { card: '#7FDED0', showColor: true });
+    s.prefs.buyTealTest = true;
+  }
   const keys = new Set(s.lists.map((l) => l.key));
   for (const t of s.items) {
     if (t.kind === 'shop' && !keys.has(t.list)) t.list = t.list === 'groceries' ? 'groceries' : 'buy';
