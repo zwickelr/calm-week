@@ -7,44 +7,50 @@ and English; reply in the language she uses.
 
 ## Hard rules
 - Nothing related to her workplace: no work accounts, registries, links, tools or names.
+  (She asked about syncing a work calendar; the answer was no, personal only.)
 - Plain HTML/CSS/ES modules. No npm, no build step, no frameworks.
-- Hebrew UI, right to left (the week grid itself is `dir=ltr`, Sunday on the left, like Google Calendar).
+- Hebrew UI, right to left (calendar grids are `dir=ltr`, Sunday on the left, like Google Calendar).
 - Calm and not intimidating. It should gently push her to do more, never guilt her.
 - Pushing to `main` deploys to GitHub Pages. `sw.js` is network-first, so the phone gets
   updates on the next open; the cache only keeps it working offline.
 
 ## Design
-"Rudy" fintech reference: white background, bold black Heebo type, flat yellow (#fff35c),
-lilac (#d6c8fb) and mint (#8ef0c6) cards, black pill buttons. Not the typical AI/Claude look.
-Colors live as variables at the top of `css/app.css`.
+Her reference (a soft "learning app" shot): off-white ground (#f1f0ed), big rounded cards (32px)
+in lime (#dcee6b) and lavender (#bcadf4), white round icon buttons with ↗, light large Heebo
+type (300 for titles), a floating dark translucent pill tab bar with a black active circle, and a
+lime round "+" next to it. Tokens at the top of `css/app.css`. Line icons in `js/icons.js`.
 
 ## What's in the app (and decisions she made)
-- Week view like Google Calendar's week (Sunday left), short rows and small text, in a short
-  window (~38% of the screen) that scrolls through the whole day (00–24) and opens an hour before now.
-  Blocks show no time and no emoji. Swipe or ‹ › to change week; header shows only the week range and "להשבוע".
-- The calendar is her Google Calendar, both ways (`js/gcal.js`, `js/events.js`): it shows every
-  visible Google calendar, and adding, editing or deleting in the app does it in Google (new
-  events go to her main calendar). Until Google is connected (or offline) new events wait in
-  `state.events` on the phone and are sent on the next connect. Read-only calendars can't be edited.
-- Tapping an empty slot or a day opens the event window (`js/eventEditor.js`): name, day,
-  times or "כל היום", and a color.
-- Colors are Google's 11 event colors (`js/colors.js`), so they match in both places.
-  `COLOR_MEANING` holds what each color means for her (still to decide together).
-- Under the calendar: lists (errands, sport, social, fixed, solo, markers, someday, ideas, buy),
-  each with its own add row. Lists are only lists: they never go on the calendar. "✓" ticks off
-  ("קניתי ✓" for buy). Which lists she needs is still to decide together.
-- Removed on her request: the bottom add bar, the "✨ פנוי" free-time suggestion, the weekly
-  planning banner, "+ ליומן", routines (שגרות), the settings screen.
-- Backup is automatic: local snapshots (7 days) plus a Drive appDataFolder copy once Google is connected.
+Her own calendar, no Google (she chose this; Google Cloud asked for a card). Five tabs:
+- היום (`sections.js` TodayView): today's events, tasks due today/overdue, urgent tasks and
+  shopping, the next 7 days. Backup button (↓) at the top.
+- יומן (`calendar.js`): 3 days / week / month. Hours in a scrolling window that opens an hour
+  before now. Tap an empty slot or a day to add; tap an event to edit. Category filter chips.
+- משימות: filters הכל / היום / בקרוב / באיחור / דוחה ("things I'm avoiding" is a flag) / הושלמו.
+  Tasks have due date, priority (דחוף / בקרוב / מתי שהוא), tags, steps (subtasks), notes.
+  "להפוך לאירוע ביומן" creates the event and marks the task done (no duplicate).
+- קניות: three lists (סופר ומכולת, חשוב וסידורים, כיף ונחמד שיהיה). The list is what it is;
+  priority and need-by date are separate. Bought items fold into "נקנו".
+- רעיונות: ideas (status נשמר / בודקת / בתהליך, tags) and dreams, as tiles. Either can be
+  promoted to a task in place (same record, notes kept).
+- "+" quick add: choose task / event / shopping / idea / dream; only that type's fields show.
+
+Calendar categories (`js/model.js`): בריאות ותורים, ספורט וכושר, חברים ומשפחה (weddings),
+הופעות ובילויים, זמן לעצמי, תזכורות ודדליינים (black, stands out), ימים שנתיים. Optional.
+Repeats: daily, weekly, monthly, yearly, and yearly by the Hebrew date (memorial days / אזכרה),
+see `js/recur.js`. Deleting a repeating event asks "רק הפעם" (adds to `skip`) or the whole series.
+
+Limits she knows about: no notifications when the app is closed (would need a server);
+data lives on the phone, so she saves a backup file to iCloud from the backup button.
 
 ## Data
-Stored only in the browser's localStorage (`calm-week-v1`): `tasks` (the lists) and `events`
-(calendar events not yet in Google). Starter examples come from `js/seed.js`.
+localStorage `calm-week-v1`, `{ v: 2, items, events, prefs }` (shapes documented in `js/store.js`).
+`migrate()` upgrades older data (v1 `tasks` with old list types) without losing anything.
+Starter examples in `js/seed.js`. Local snapshots of the last 7 days in `calm-week-snapshots`.
 
-## Not done yet
-Google Calendar: needs a Google Cloud OAuth client ID (type "Web application", authorized
-origin `https://zwickelr.github.io`) made with her **personal** Gmail, put in
-`GOOGLE_CLIENT_ID` in `js/config.js`. Walk her through it step by step when she asks.
+## Still to decide with her
+Whether reminders matter enough to add a push service; any tweaks to categories and lists.
 
 ## Checks
-`node tests/parse.test.mjs` runs the quick-add parser tests.
+No test suite. Check changes by serving the folder (`python3 -m http.server`) and clicking through
+the tabs at iPhone size; `node --check js/*.js` catches syntax errors.

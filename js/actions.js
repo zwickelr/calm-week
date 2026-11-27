@@ -1,45 +1,90 @@
-import { update, getState, taskById } from './store.js';
+import { update, getState, itemById, eventById, newItem } from './store.js';
 import { uid } from './util.js';
 import { toast } from './sheet.js';
 
-export function addTask(fields) {
-  const t = {
-    id: uid(),
-    title: '',
-    type: 'someday',
-    notes: '',
-    done: false,
-    createdAt: Date.now(),
-    ...fields,
-  };
-  update((s) => s.tasks.push(t));
+// ---- Items: tasks, shopping, ideas, dreams ----
+
+export function addItem(fields) {
+  const t = newItem({ id: uid(), ...fields });
+  update((s) => s.items.push(t));
   return t;
 }
 
-export function editTask(id, patch) {
-  update((s) => Object.assign(s.tasks.find((t) => t.id === id), patch));
+export function editItem(id, patch) {
+  update((s) => Object.assign(s.items.find((t) => t.id === id), patch));
 }
 
 export function setDone(id, done) {
   update((s) => {
-    const t = s.tasks.find((x) => x.id === id);
+    const t = s.items.find((x) => x.id === id);
     t.done = done;
     t.doneAt = done ? Date.now() : null;
   });
 }
 
-export function removeTask(id) {
-  const t = taskById(id);
+export function removeItem(id) {
+  const t = itemById(id);
   update((s) => {
-    s.tasks = s.tasks.filter((x) => x.id !== id);
+    s.items = s.items.filter((x) => x.id !== id);
   });
-  toast('נמחק', { action: 'ביטול', onAction: () => addTask(t) });
+  toast('נמחק', { action: 'ביטול', onAction: () => update((s) => s.items.push(t)) });
 }
+
+// An idea or dream becomes a task in place: same record, notes and tags kept.
+export function promoteToTask(id) {
+  const t = itemById(id);
+  editItem(id, { kind: 'task', origin: t.kind, done: false });
+  toast('עבר למשימות 🌱');
+}
+
+export function clearBought() {
+  update((s) => {
+    s.items = s.items.filter((x) => !(x.kind === 'shop' && x.done));
+  });
+}
+
+// ---- Calendar events ----
+
+export function saveEvent(id, fields) {
+  if (id && eventById(id)) {
+    update((s) => Object.assign(s.events.find((e) => e.id === id), fields));
+    return id;
+  }
+  const e = { id: uid(), repeat: 'none', span: 1, skip: [], notes: '', category: null, ...fields };
+  update((s) => s.events.push(e));
+  return e.id;
+}
+
+// A task that turned into an appointment: the event is created and the task is done,
+// so it isn't in two places.
+export function taskToEvent(taskId, fields) {
+  const id = saveEvent(null, { ...fields, fromTask: taskId });
+  setDone(taskId, true);
+  toast('נכנס ליומן והמשימה סומנה 🌿');
+  return id;
+}
+
+export function removeEvent(id, onlyDate = null) {
+  const e = eventById(id);
+  if (!e) return;
+  if (onlyDate && e.repeat !== 'none') {
+    update((s) => s.events.find((x) => x.id === id).skip.push(onlyDate));
+    toast('נמחק רק הפעם', { action: 'ביטול', onAction: () => update((s) => {
+      const x = s.events.find((y) => y.id === id);
+      x.skip = x.skip.filter((d) => d !== onlyDate);
+    }) });
+    return;
+  }
+  update((s) => {
+    s.events = s.events.filter((x) => x.id !== id);
+  });
+  toast('נמחק', { action: 'ביטול', onAction: () => update((s) => s.events.push(e)) });
+}
+
+export const prefs = () => getState().prefs;
 
 export function setPref(key, value) {
   update((s) => {
     s.prefs[key] = value;
   });
 }
-
-export const prefs = () => getState().prefs;

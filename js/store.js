@@ -1,6 +1,11 @@
 import { seed } from './seed.js';
 import { addMinutes } from './dates.js';
 
+// Everything stays in this browser (localStorage); a backup file can be saved to iCloud.
+// state = { v: 2, items: [...], events: [...], prefs: {} }
+//   item:  { id, kind: task|shop|idea|dream, title, notes, done, doneAt, createdAt,
+//            priority, due, tags[], avoiding, subtasks[], list (shop), qty (shop), status (idea) }
+//   event: { id, title, date, time, end, span, category, notes, repeat, skip[], fromTask }
 const KEY = 'calm-week-v1';
 let state;
 const subs = new Set();
@@ -11,10 +16,7 @@ export function load() {
   } catch {
     state = null;
   }
-  if (!state) state = { ...seed(), seeded: true, savedAt: 0 };
-  state.prefs ??= {};
-  state.events ??= [];
-  moveDatedTasks();
+  state = state ? migrate(state) : { ...seed(), v: 2, seeded: true, savedAt: 0 };
   save();
   return state;
 }
@@ -28,8 +30,8 @@ export function update(fn) {
 }
 
 export function replaceAll(next) {
-  state = { tasks: [], events: [], ...next, prefs: next.prefs ?? {} };
-  save();
+  state = migrate(next);
+  save(true);
   subs.forEach((s) => s(state));
 }
 
@@ -38,9 +40,10 @@ export function subscribe(fn) {
   return () => subs.delete(fn);
 }
 
-export const taskById = (id) => state.tasks.find((t) => t.id === id);
+export const itemById = (id) => state.items.find((t) => t.id === id);
+export const eventById = (id) => state.events.find((t) => t.id === id);
 
-// savedAt only moves on real changes, so the backup can tell which copy is newer.
+// savedAt only moves on real changes, so a backup can tell which copy is newer.
 function save(changed = false) {
   if (changed) {
     state.savedAt = Date.now();
@@ -53,21 +56,65 @@ function save(changed = false) {
   }
 }
 
-// Lists are only lists now: anything that still had a day becomes a calendar event
-// (sent to Google on the next connect) and leaves the lists.
-function moveDatedTasks() {
-  for (const t of state.tasks) {
-    if (!t.date) continue;
-    if (!t.done && !t.gEventId) {
-      const end = t.time ? addMinutes(t.date, t.time, t.duration || 60).slice(11, 16) : null;
-      state.events.push({ id: t.id, title: t.title, date: t.date, time: t.time || null, end, span: 1, colorId: null });
+// Old lists → the new sections. Nothing is dropped.
+const OLD_KIND = {
+  errand: ['task', { tags: ['סידורים'] }],
+  fixed: ['task', {}],
+  marker: ['task', {}],
+  social: ['task', { tags: ['אישי'] }],
+  solo: ['task', { tags: ['אישי'] }],
+  sport: ['task', {}],
+  someday: ['dream', {}],
+  idea: ['idea', { status: 'captured' }],
+  buy: ['shop', { list: 'essentials' }],
+};
+
+export function migrate(s) {
+  s = { prefs: {}, events: [], items: [], ...s };
+  s.prefs ??= {};
+  if (s.v !== 2) {
+    for (const t of s.tasks ?? []) {
+      // Anything that had a day is a calendar event.
+      if (t.date && !t.done) {
+        const end = t.time ? addMinutes(t.date, t.time, t.duration || 60).slice(11, 16) : null;
+        s.events.push({ id: t.id, title: t.title, date: t.date, time: t.time || null, end, span: 1, notes: t.notes || '' });
+        continue;
+      }
+      const [kind, extra] = OLD_KIND[t.type] ?? ['task', {}];
+      s.items.push(newItem({ id: t.id, kind, title: t.title, notes: t.notes || '', done: !!t.done, doneAt: t.doneAt ?? null, createdAt: t.createdAt, ...extra }));
     }
-    t.done = t.done || !!t.gEventId;
+    delete s.tasks;
+    s.v = 2;
   }
-  state.tasks = state.tasks.filter((t) => !t.date || t.done);
-  for (const t of state.tasks) {
-    t.date = null;
-    t.time = null;
-    delete t.gEventId;
+  for (const e of s.events) {
+    e.category ??= null;
+    delete e.colorId;
+    e.repeat ??= 'none';
+    e.span ??= 1;
+    e.skip ??= [];
+    e.notes ??= '';
   }
+  s.items = s.items.map(newItem);
+  return s;
+}
+
+export function newItem(fields) {
+  return {
+    id: fields.id,
+    kind: 'task',
+    title: '',
+    notes: '',
+    done: false,
+    doneAt: null,
+    createdAt: Date.now(),
+    priority: null,
+    due: null,
+    tags: [],
+    avoiding: false,
+    subtasks: [],
+    list: 'groceries',
+    qty: '',
+    status: 'captured',
+    ...fields,
+  };
 }

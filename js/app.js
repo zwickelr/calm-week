@@ -1,116 +1,86 @@
 import { h } from './dom.js';
 import { load, subscribe } from './store.js';
-import { todayStr, startOfWeek, addDays, daysBetween, weekRangeLabel } from './dates.js';
-import * as gcal from './gcal.js';
-import { localEvents, pushPending } from './events.js';
-import { WeekView, restoreScroll } from './week.js';
-import { DrawerView } from './drawer.js';
-import { startAutoBackup, restoreFromDrive } from './backup.js';
-import { toast } from './sheet.js';
+import { todayStr } from './dates.js';
+import { CalendarView, restoreScroll } from './calendar.js';
+import { TodayView, TasksView, ShopView, IdeasView } from './sections.js';
+import { openNew } from './editors.js';
+import { icon } from './icons.js';
+import { startAutoBackup } from './backup.js';
 
-const ui = {
-  day: todayStr(),
-  weekStart: startOfWeek(todayStr()),
-  gEvents: [],
+// Five sections, a floating tab bar, and a round "+" for quick capture.
+const TABS = [
+  ['today', 'היום', 'home'],
+  ['calendar', 'יומן', 'calendar'],
+  ['tasks', 'משימות', 'check'],
+  ['shop', 'קניות', 'cart'],
+  ['ideas', 'רעיונות', 'bulb'],
+];
+// What "+" adds by default on each tab.
+const ADD_KIND = { today: 'task', calendar: 'event', tasks: 'task', shop: 'shop', ideas: 'idea' };
+
+const UI_KEY = 'rotemly-ui';
+const ui = { tab: 'today', day: todayStr(), cal: { mode: 'week', anchor: todayStr(), filter: null }, taskFilter: 'open', ideasTab: 'idea' };
+try {
+  const saved = JSON.parse(sessionStorage.getItem(UI_KEY));
+  if (saved) Object.assign(ui, saved, { day: todayStr() });
+} catch {
+  // A fresh start is fine.
+}
+
+function set(patch) {
+  Object.assign(ui, patch);
+  try {
+    sessionStorage.setItem(UI_KEY, JSON.stringify(ui));
+  } catch {
+    // Nice to have only.
+  }
+  render();
+}
+
+const go = (tab) => {
+  set({ tab });
+  window.scrollTo(0, 0);
 };
 
 function render() {
   const today = todayStr();
-  const events = [...ui.gEvents, ...localEvents(ui.weekStart, addDays(ui.weekStart, 7))];
-  document.getElementById('app').replaceChildren(
-    Header(today),
-    WeekView({ weekStart: ui.weekStart, today, events, onWeek: (days) => goWeek(addDays(ui.weekStart, days)) }),
-    DrawerView(),
-  );
-  restoreScroll();
-}
-
-// Just the week and its arrows; no titles, no settings.
-function Header(today) {
-  const current = startOfWeek(today);
-  const offset = daysBetween(current, ui.weekStart) / 7;
-  return h(
-    'header',
-    { class: 'sub-row' },
-    h('span', { class: 'week-range' }, weekRangeLabel(ui.weekStart)),
+  const ctx = { today, ui, set, go };
+  const page = {
+    today: () => TodayView(ctx),
+    calendar: () => CalendarView({ today, cal: ui.cal, setCal: (p) => set({ cal: { ...ui.cal, ...p } }) }),
+    tasks: () => TasksView(ctx),
+    shop: () => ShopView(ctx),
+    ideas: () => IdeasView(ctx),
+  }[ui.tab]();
+  const add = () => openNew(ui.tab === 'ideas' ? ui.ideasTab : ADD_KIND[ui.tab], ui.tab === 'calendar' ? { event: { date: ui.cal.anchor >= today && ui.cal.mode === '3day' ? ui.cal.anchor : today } } : {});
+  document.getElementById('app').replaceChildren(page);
+  document.getElementById('dock').replaceChildren(
     h(
-      'div',
-      { class: 'top-nav' },
-      gcal.isConfigured() && !gcal.isConnected() && h('button', { class: 'mini', onclick: connectGoogle }, 'חיבור לגוגל'),
-      offset !== 0 && h('button', { class: 'mini', onclick: () => goWeek(current) }, 'להשבוע'),
-      // Arrows follow the calendar grid, which runs Sunday-left like Google Calendar.
-      h(
-        'div',
-        { class: 'top-arrows', dir: 'ltr' },
-        h('button', { class: 'icon-btn', 'aria-label': 'שבוע קודם', onclick: () => goWeek(addDays(ui.weekStart, -7)) }, '‹'),
-        h('button', { class: 'icon-btn', 'aria-label': 'שבוע הבא', onclick: () => goWeek(addDays(ui.weekStart, 7)) }, '›'),
+      'nav',
+      { class: 'tabbar', 'aria-label': 'מדורים' },
+      TABS.map(([k, label, ic]) =>
+        h('button', { class: `tab${ui.tab === k ? ' on' : ''}`, 'aria-label': label, 'aria-current': ui.tab === k ? 'page' : null, onclick: () => go(k) }, icon(ic, 22), h('span', { class: 'tab-label' }, label)),
       ),
     ),
+    h('button', { class: 'fab', 'aria-label': 'להוסיף', onclick: add }, icon('plus', 26)),
   );
+  if (ui.tab === 'calendar') restoreScroll();
 }
 
-async function connectGoogle() {
-  try {
-    await gcal.connect();
-    await restoreFromDrive();
-    toast('מחובר לגוגל 🌿');
-  } catch {
-    toast('החיבור לא הצליח. אפשר לנסות שוב.');
-  }
-  render();
-  loadEvents();
-}
-
-function goWeek(start) {
-  ui.weekStart = start;
-  ui.gEvents = gcal.wasConnected() ? gcal.cachedEvents(start) : [];
-  render();
-  loadEvents();
-}
-
-// Google is the calendar: send what waited on the phone, then read the week.
-async function loadEvents() {
-  const week = ui.weekStart;
-  if (!gcal.isConnected()) {
-    ui.gEvents = gcal.wasConnected() ? gcal.cachedEvents(week) : [];
-    render();
-    return;
-  }
-  try {
-    await pushPending();
-  } catch {
-    // Stays on the phone; next time.
-  }
-  try {
-    const events = await gcal.listRange(week, addDays(week, 7));
-    if (week === ui.weekStart) {
-      ui.gEvents = events;
-      render();
-    }
-  } catch {
-    // Offline or token expired: keep what's on screen.
-  }
-}
-
-window.addEventListener('cal-changed', loadEvents);
-
-// Coming back to the app: jump to the current week on a new day, and catch up with Google.
+// Coming back on a new day: start from today.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   if (ui.day !== todayStr()) {
     ui.day = todayStr();
-    ui.weekStart = startOfWeek(ui.day);
+    ui.cal.anchor = ui.day;
     load();
   }
   render();
-  loadEvents();
 });
 
 load();
 subscribe(render);
-gcal.preload();
 startAutoBackup();
 render();
-loadEvents();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

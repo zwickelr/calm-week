@@ -61,3 +61,45 @@ export function addMinutes(date, time, minutes) {
   d.setHours(h, m + minutes, 0, 0);
   return `${toStr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 }
+
+export const startOfMonth = (s) => `${s.slice(0, 7)}-01`;
+
+export function addMonths(s, n) {
+  const d = fromStr(startOfMonth(s));
+  d.setMonth(d.getMonth() + n);
+  return toStr(d);
+}
+
+export const monthLabel = (s) => {
+  const d = fromStr(s);
+  return `${HEB_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+};
+
+// "יום שלישי, 24 בנובמבר"
+export function longDate(s) {
+  const d = fromStr(s);
+  return `יום ${HEB_DAYS[d.getDay()]}, ${d.getDate()} ב${HEB_MONTHS[d.getMonth()]}`;
+}
+
+// "3–5 בדצמבר" for the 3-day view
+export function rangeLabel(start, days) {
+  if (days === 7) return weekRangeLabel(start);
+  const a = fromStr(start);
+  const b = fromStr(addDays(start, days - 1));
+  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ב${HEB_MONTHS[a.getMonth()]}`;
+  return `${a.getDate()} ב${HEB_MONTHS[a.getMonth()]} – ${b.getDate()} ב${HEB_MONTHS[b.getMonth()]}`;
+}
+
+// Hebrew calendar day and month of a date, for memorial days (אזכרה) and the like.
+const hebFmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' });
+export function hebrewDayMonth(s) {
+  const parts = hebFmt.formatToParts(fromStr(s));
+  const day = parts.find((p) => p.type === 'day')?.value;
+  let month = parts.find((p) => p.type === 'month')?.value ?? '';
+  // In a non-leap year there is one Adar; treat Adar I/II like it.
+  if (month.startsWith('Adar')) month = 'Adar';
+  return `${day} ${month}`;
+}
+
+const hebLong = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric', month: 'long' });
+export const hebrewLabel = (s) => hebLong.format(fromStr(s));
