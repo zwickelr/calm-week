@@ -1,15 +1,17 @@
 import { h } from './dom.js';
+import { ART } from './mascot-art.js';
 
-// The app's chameleon, in a sticker style. One drawing whose colors come from
-// CSS variables, so it can change color like a real chameleon (and fade between them).
-// Reusable anywhere: Chameleon({ size, color }) returns an element.
+// The app's chameleon, drawn from her own SVG and recolored to the brand. Colors come from
+// CSS variables, so she changes color like a real chameleon (with a fade). The eyes are alive:
+// they look around on their own and follow a finger on the screen; she blinks and breathes.
+// Chameleon({ size, color, live }) makes one anywhere. Her default is green.
 
 export const SKINS = {
-  teal: { skin: '#3fd3c3', stripe: '#8f7ee6', belly: '#c4f4ee', accent: '#dcee6b' },
-  lime: { skin: '#b9dd3e', stripe: '#3fb8c9', belly: '#ecf7bd', accent: '#bcadf4' },
-  lilac: { skin: '#a893f3', stripe: '#3fd3c3', belly: '#e6dffd', accent: '#dcee6b' },
-  peach: { skin: '#f7b27c', stripe: '#ef7fae', belly: '#fde3cd', accent: '#3fd3c3' },
-  pink: { skin: '#f597c4', stripe: '#8f7ee6', belly: '#fddcec', accent: '#dcee6b' },
+  green: { skin: '#7fd162', stripe: '#dcee6b', light: '#c6f08f', shade: '#3e8f45' },
+  teal: { skin: '#3fd3c3', stripe: '#a996f0', light: '#9ef3f5', shade: '#1d8f86' },
+  lilac: { skin: '#a996f0', stripe: '#dcee6b', light: '#d6cdf8', shade: '#5e4bb8' },
+  peach: { skin: '#ffb5a7', stripe: '#a996f0', light: '#ffe1da', shade: '#c96d5d' },
+  pink: { skin: '#f597c4', stripe: '#a996f0', light: '#fdd4e8', shade: '#b8507f' },
 };
 export const SKIN_ORDER = Object.keys(SKINS);
 
@@ -21,102 +23,122 @@ const s = (tag, attrs = {}, ...kids) => {
   return el;
 };
 
+// Where the two eyes are in the drawing, and how far each pupil may travel.
+const EYES = {
+  near: { cx: 1375, cy: 535, reach: 48 },
+  far: { cx: 1898, cy: 560, reach: 26 },
+};
+// The lids are the eye shapes themselves, painted in skin and folded open/closed.
+const NEAR_LID = ART.find(([, , d]) => d.startsWith('M1368.82 302.473'))[2];
+const FAR_LID = ART.find(([, , d]) => d.startsWith('M1812.19 514.302c-1.35'))[2];
+
 let uidN = 0;
 
-const TAIL = 'M88 140 C60 146 36 160 38 180 C40 197 66 199 75 186 C82 175 73 164 62 168 C54 171 57 181 64 180';
-const BODY = 'M78 146 C64 116 84 82 118 79 C147 76 166 96 161 121 C158 141 138 153 112 153 C98 153 86 152 78 146 Z';
-const HEAD = 'M131 98 C125 70 145 50 170 52 C193 54 205 72 201 92 C197 109 179 115 158 113 C145 112 135 107 131 98 Z';
-
-// A sticker-style chameleon: dark outline, striped back and tail, big googly eyes, curled tail.
 function drawing() {
-  const n = ++uidN;
-  const edge = `cham-edge-${n}`;
-  const clip = `cham-clip-${n}`;
-  const line = { stroke: 'var(--cham-line)', 'stroke-width': 4.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
-  const leg = (x1, y1, x2, y2, fx) => [
-    s('path', { d: `M${x1} ${y1} L${x2} ${y2}`, fill: 'none', stroke: 'var(--cham-line)', 'stroke-width': 17, 'stroke-linecap': 'round' }),
-    s('path', { d: `M${x1} ${y1} L${x2} ${y2}`, fill: 'none', stroke: 'var(--cham-skin)', 'stroke-width': 8.5, 'stroke-linecap': 'round', class: 'cham-fill' }),
-    s('ellipse', { cx: fx, cy: y2 + 2, rx: 9, ry: 5.5, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
-  ];
+  const edge = `cham-edge-${++uidN}`;
+  const kids = [];
+  let group = null;
+  for (const [role, part, d] of ART) {
+    const path = s('path', { d, class: `c-${role}` });
+    if (part) {
+      if (!group || group.dataset.part !== part) {
+        group = s('g', { class: `cham-pupil ${part}` });
+        group.dataset.part = part;
+        kids.push(group);
+      }
+      group.append(path);
+      // Each eye gets its lid right after its pupil.
+      if (part === 'near' && role === 'glint') kids.push(s('path', { d: NEAR_LID, class: 'c-skin cham-lid near' }));
+      if (part === 'far' && role === 'glint') kids.push(s('path', { d: FAR_LID, class: 'c-skin cham-lid far' }));
+    } else {
+      group = null;
+      kids.push(path);
+    }
+  }
   return s(
     'svg',
-    { viewBox: '22 22 200 180', class: 'cham-svg', 'aria-hidden': 'true' },
+    { viewBox: '-70 -70 2188 2188', class: 'cham-svg', 'aria-hidden': 'true' },
     s(
       'defs',
       {},
       s(
         'filter',
-        { id: edge, x: '-10%', y: '-10%', width: '120%', height: '120%' },
-        s('feMorphology', { in: 'SourceAlpha', operator: 'dilate', radius: 5, result: 'grow' }),
+        { id: edge, x: '-5%', y: '-5%', width: '110%', height: '110%' },
+        s('feMorphology', { in: 'SourceAlpha', operator: 'dilate', radius: 34, result: 'grow' }),
         s('feFlood', { 'flood-color': '#ffffff' }),
         s('feComposite', { in2: 'grow', operator: 'in', result: 'edge' }),
         s('feMerge', {}, s('feMergeNode', { in: 'edge' }), s('feMergeNode', { in: 'SourceGraphic' })),
       ),
-      s('clipPath', { id: clip }, s('path', { d: BODY })),
     ),
-    s(
-      'g',
-      { filter: `url(#${edge})` },
-      // Little sparkle
-      s('path', { d: 'M44 66 L48 78 L60 82 L48 86 L44 98 L40 86 L28 82 L40 78 Z', fill: 'var(--cham-accent)', ...line, 'stroke-width': 3.5, class: 'cham-fill cham-spark' }),
-      // Tail: outline, skin, then stripes painted as dashes
-      s('path', { d: TAIL, fill: 'none', stroke: 'var(--cham-line)', 'stroke-width': 27, 'stroke-linecap': 'round' }),
-      s('path', { d: TAIL, fill: 'none', stroke: 'var(--cham-skin)', 'stroke-width': 18, 'stroke-linecap': 'round', class: 'cham-fill' }),
-      s('path', { d: TAIL, fill: 'none', stroke: 'var(--cham-stripe)', 'stroke-width': 18, 'stroke-dasharray': '7 15', 'stroke-dashoffset': 4, class: 'cham-fill' }),
-      leg(96, 146, 92, 174, 90),
-      // Body with stripes and a lighter belly
-      s('path', { d: BODY, fill: 'var(--cham-skin)', class: 'cham-fill' }),
-      s(
-        'g',
-        { 'clip-path': `url(#${clip})` },
-        s('path', { d: 'M80 150 C100 160 140 158 162 132 L170 170 L70 170 Z', fill: 'var(--cham-belly)', class: 'cham-fill' }),
-        ['M104 74 C97 98 97 122 104 152', 'M125 72 C118 98 118 124 125 156', 'M146 80 C139 104 139 126 145 150'].map((d) =>
-          s('path', { d, fill: 'none', stroke: 'var(--cham-stripe)', 'stroke-width': 9, 'stroke-linecap': 'round', class: 'cham-fill' }),
-        ),
-      ),
-      s('path', { d: BODY, fill: 'none', ...line }),
-      leg(138, 146, 142, 174, 144),
-      // Head (a little big, for cute): crest and far eye peek out behind it
-      s(
-        'g',
-        { transform: 'translate(160 86) scale(1.2) translate(-160 -86)' },
-      s('path', { d: 'M138 72 C139 50 158 40 174 50 L162 62 Z', fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
-      s('g', { class: 'cham-eye far' }, s('circle', { cx: 189, cy: 57, r: 14, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }), s('circle', { cx: 190, cy: 56, r: 9.5, fill: '#fff' }), s('circle', { cx: 192, cy: 56, r: 5, fill: '#1b1b1b', class: 'cham-pupil' })),
-      s('path', { d: HEAD, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
-      s('ellipse', { cx: 186, cy: 99, rx: 7, ry: 4.5, fill: '#ff8fb1', opacity: 0.6 }),
-      s('path', { d: 'M158 96 C170 106 188 104 199 93', fill: 'none', ...line, 'stroke-width': 4 }),
-      s('circle', { cx: 199, cy: 80, r: 2, fill: 'var(--cham-line)' }),
-      // The big near eye
-      s('circle', { cx: 163, cy: 70, r: 21, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
-      s('g', { class: 'cham-eye' }, s('circle', { cx: 164, cy: 69, r: 15.5, fill: '#fff' }), s('circle', { cx: 168, cy: 69, r: 8, fill: '#1b1b1b', class: 'cham-pupil' }), s('circle', { cx: 171, cy: 65, r: 2.8, fill: '#fff' })),
-      s('path', { d: 'M142 70 A21 21 0 0 1 184 70 Z', fill: 'var(--cham-skin)', ...line, class: 'cham-lid cham-fill' }),
-      ),
-    ),
+    s('g', { filter: `url(#${edge})` }, s('g', { class: 'cham-body' }, kids)),
   );
 }
 
-export function Chameleon({ size = 72, color = 'teal', label = 'זיקית' } = {}) {
+export function Chameleon({ size = 72, color = 'green', label = 'זיקית', live = false } = {}) {
   const el = h('div', { class: 'cham', role: 'img', 'aria-label': label, style: { width: `${size}px`, height: `${size}px` } }, drawing());
   setSkin(el, color);
+  if (live) bringToLife(el);
   return el;
 }
 
 export function setSkin(el, color) {
-  const c = SKINS[color] ?? SKINS.teal;
-  el.dataset.skin = color;
-  el.style.setProperty('--cham-skin', c.skin);
-  el.style.setProperty('--cham-stripe', c.stripe);
-  el.style.setProperty('--cham-belly', c.belly);
-  el.style.setProperty('--cham-accent', c.accent);
+  const c = SKINS[color] ?? SKINS.green;
+  el.dataset.skin = color in SKINS ? color : 'green';
+  for (const [k, v] of Object.entries(c)) el.style.setProperty(`--cham-${k}`, v);
 }
 
-// For now it lives as a small overlay above the "+": it takes on each tab's color,
-// and a tap makes it change to the next one.
+// Eyes that look around, follow a finger, and come back to rest.
+function bringToLife(el) {
+  const pupils = { near: el.querySelector('.cham-pupil.near'), far: el.querySelector('.cham-pupil.far') };
+  const svg = el.querySelector('svg');
+  let target = { x: 0, y: 0 };
+  const look = { x: 0, y: 0 };
+  let pointerAt = -1e9;
+  let nextIdle = 0;
+
+  const toEye = (clientX, clientY) => {
+    const r = svg.getBoundingClientRect();
+    const k = r.width / 2188;
+    const dx = clientX - (r.left + (EYES.near.cx + 70) * k);
+    const dy = clientY - (r.top + (EYES.near.cy + 70) * k);
+    const len = Math.hypot(dx, dy) || 1;
+    const pull = Math.min(1, len / 120);
+    return { x: (dx / len) * pull, y: (dy / len) * pull };
+  };
+  const follow = (e) => {
+    target = toEye(e.clientX, e.clientY);
+    pointerAt = performance.now();
+  };
+  window.addEventListener('pointerdown', follow, { passive: true });
+  window.addEventListener('pointermove', follow, { passive: true });
+
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const frame = (t) => {
+    if (!el.isConnected) return;
+    // Nobody touching for a while: glance somewhere new now and then.
+    if (t - pointerAt > 2500 && t > nextIdle) {
+      const a = Math.random() * Math.PI * 2;
+      const m = Math.random() < 0.3 ? 0 : 0.5 + Math.random() * 0.5;
+      target = { x: Math.cos(a) * m, y: Math.sin(a) * m * 0.7 };
+      nextIdle = t + 1200 + Math.random() * 2200;
+    }
+    look.x += (target.x - look.x) * 0.18;
+    look.y += (target.y - look.y) * 0.18;
+    for (const [part, g] of Object.entries(pupils)) {
+      if (g) g.setAttribute('transform', `translate(${(look.x * EYES[part].reach).toFixed(1)} ${(look.y * EYES[part].reach).toFixed(1)})`);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+// For now she lives as a small overlay in the bottom corner: she takes on each tab's color,
+// and a tap makes her change to the next one.
 let overlay = null;
 let picked = null;
 
 export function mountMascot(root) {
-  overlay = Chameleon({ size: 70 });
+  overlay = Chameleon({ size: 76, live: true });
   const btn = h('button', { class: 'cham-overlay', 'aria-label': 'הזיקית: לגעת כדי שתחליף צבע', onclick: () => {
     const next = SKIN_ORDER[(SKIN_ORDER.indexOf(overlay.dataset.skin) + 1) % SKIN_ORDER.length];
     picked = next;

@@ -27,9 +27,9 @@ in a white pill with a soft shadow and a purple (#a996f0) circle for the open ta
 No general "+" anywhere: things are added where they belong.
 - רשימות (`sections.js` ListsView): title, then a card per list, no counts and no subtitles:
   כיף לעשות (fun to-dos, lime), סידורים (not-fun to-dos, lilac), סופר (groceries, white),
-  כיף לקנות (fun things to buy, #9EF3F5), then her own lists (`state.lists`, "+ רשימה חדשה" at the
+  כיף לקנות (fun things to buy, #9EE7FF), then her own lists (`state.lists`, "+ רשימה חדשה" at the
   bottom; a custom list has a trash button). A list's `card` is a brand name or a hex color.
-  After testing colors (and a color picker she then removed), כיף לקנות is #9EF3F5. Each list has an add row; the round ✓ shows only
+  After testing colors (and a color picker she then removed), כיף לקנות is #9EE7FF. Each list has an add row; the round ✓ shows only
   once something is typed (placeholders align right). Ticking fills the circle with ✓, then happy brand-color
   confetti (`confetti.js`: a pop from the circle plus a slow ~4s flutter of paper, stars and dots
   over the whole screen), then hides the item quietly (no toast; she removed it); there is no "done" section.
@@ -62,12 +62,14 @@ localStorage `calm-week-v1`, `{ v: 2, items, events, prefs }` (shapes documented
 Starter examples in `js/seed.js`. Local snapshots of the last 7 days in `calm-week-snapshots`.
 
 ## The chameleon
-`js/mascot.js`: one inline SVG in a sticker style (thick dark outline, striped back and tail,
-two big googly eyes, big curled tail, white sticker edge, a little sparkle). Colors come from CSS
-variables (skin, stripe, belly, accent), so it changes color with a fade: teal, lime, lilac,
-peach, pink. `Chameleon({ size, color })` makes one anywhere. For now it's a small overlay in the
-bottom corner; each tab gives it a color, and a tap switches to the next. She sent a wizard
-chameleon picture as the style reference; we drew our own (no tracing, no hat).
+Her own drawing (`assets/chameleon-original.svg`), turned into `js/mascot-art.js` (paths tagged by
+role: line, skin, stripe, light, shade, white, pupil, glint) and drawn by `js/mascot.js`. Roles are
+colored with CSS variables, so she fades between skins: green (default, brand-fit shades), teal,
+lilac, peach, pink. She is alive: pupils glance around on their own and follow a finger on the
+screen, she blinks and breathes (`Chameleon({ size, color, live: true })`). For now she's a small
+overlay in the bottom corner; each tab gives her a color (lists green, calendar lilac, ideas pink)
+and a tap switches to the next. To change the drawing, edit the original SVG and regenerate
+`mascot-art.js` (the colors in the original map to roles; its white background square is dropped).
 
 ## Still to decide with her
 Whether reminders matter enough to add a push service; any tweaks to categories and lists.

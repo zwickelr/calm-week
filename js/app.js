@@ -15,7 +15,7 @@ const TABS = [
   ['ideas', 'רעיונות', 'bulb'],
 ];
 // The chameleon takes on a color per tab.
-const TAB_SKIN = { lists: 'teal', calendar: 'lilac', ideas: 'pink' };
+const TAB_SKIN = { lists: 'green', calendar: 'lilac', ideas: 'pink' };
 
 const UI_KEY = 'rotemly-ui';
 const ui = { tab: 'lists', day: todayStr(), cal: { mode: 'week', anchor: todayStr() }, ideasTab: 'idea' };

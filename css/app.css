@@ -1364,11 +1364,11 @@ p {
 /* ---------- The chameleon ---------- */
 .cham {
   display: inline-block;
-  --cham-line: #2b2140;
+  --cham-line: #1d1530;
   --cham-skin: #3fd3c3;
-  --cham-stripe: #8f7ee6;
-  --cham-belly: #c4f4ee;
-  --cham-accent: #dcee6b;
+  --cham-stripe: #a996f0;
+  --cham-light: #9ef3f5;
+  --cham-shade: #1d8f86;
 }
 
 .cham-svg {
@@ -1377,13 +1377,32 @@ p {
   overflow: visible;
 }
 
-.cham-fill {
-  transition: fill 0.6s ease, stroke 0.6s ease;
+.c-line { fill: var(--cham-line); }
+.c-skin { fill: var(--cham-skin); }
+.c-stripe { fill: var(--cham-stripe); }
+.c-light { fill: var(--cham-light); }
+.c-shade { fill: var(--cham-shade); }
+.c-white,
+.c-glint { fill: #ffffff; }
+.c-pupil { fill: #14101f; }
+
+.c-skin,
+.c-stripe,
+.c-light,
+.c-shade {
+  transition: fill 0.7s ease;
 }
 
-/* The lid only shows for the blink. */
+/* Breathing: a soft swell from the feet up. */
+.cham-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* The lids only show for the blink. */
 .cham-lid {
-  transform-origin: 163px 49px;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
   transform: scaleY(0);
 }
 
@@ -1400,15 +1419,15 @@ p {
 }
 
 .cham-overlay .cham-lid {
-  animation: cham-blink 5s infinite;
+  animation: cham-blink 4.6s infinite;
+}
+
+.cham-overlay .cham-body {
+  animation: cham-breathe 3.4s ease-in-out infinite;
 }
 
 .cham.hop {
   animation: cham-hop 0.45s ease;
-}
-
-.cham-overlay .cham-eye {
-  animation: cham-look 7s ease-in-out infinite;
 }
 
 @keyframes cham-bob {
@@ -1417,13 +1436,13 @@ p {
 }
 
 @keyframes cham-blink {
-  0%, 94%, 100% { transform: scaleY(0); }
-  96% { transform: scaleY(1); }
+  0%, 92%, 100% { transform: scaleY(0); }
+  95% { transform: scaleY(1); }
 }
 
-@keyframes cham-look {
-  0%, 40%, 100% { transform: translateX(0); }
-  50%, 70% { transform: translate(-3px, 1px); }
+@keyframes cham-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 1.035); }
 }
 
 @keyframes cham-hop {
@@ -1435,7 +1454,7 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .cham-overlay .cham,
   .cham-overlay .cham-lid,
-  .cham-overlay .cham-eye,
+  .cham-overlay .cham-body,
   .cham.hop {
     animation: none;
   }
