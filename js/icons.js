@@ -11,9 +11,9 @@ const PATHS = {
   next: 'M9 6l6 6-6 6',
   repeat: 'M5 10V9a3 3 0 0 1 3-3h10l-3-3M19 14v1a3 3 0 0 1-3 3H6l3 3',
   trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5',
-  days3: 'M4 5.5h16v13H4zM9.3 5.5v13M14.7 5.5v13',
-  week: 'M4 5.5h16v13H4zM4 9h16M6.3 9v9.5M8.6 9v9.5M10.9 9v9.5M13.1 9v9.5M15.4 9v9.5M17.7 9v9.5',
-  month: 'M4 5.5h16v13H4zM4 9.8h16M4 14.2h16M9.3 5.5v13M14.7 5.5v13',
+  // Calendar views: a rounded calendar with rings; week = one bold row, month = a dot grid.
+  week: [['M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 4v3.5M16 4v3.5M3 10h18', 1.6], ['M7 15h10', 3.4]],
+  month: [['M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 4v3.5M16 4v3.5M3 10h18', 1.6], ['M7.5 13.3h.01M12 13.3h.01M16.5 13.3h.01M7.5 17h.01M12 17h.01M16.5 17h.01', 2.8]],
   save: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14',
 };
 
@@ -24,12 +24,15 @@ export function icon(name, size = 22) {
   svg.setAttribute('height', size);
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.6');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('d', PATHS[name]);
-  svg.append(p);
+  const parts = Array.isArray(PATHS[name]) ? PATHS[name] : [[PATHS[name], 1.6]];
+  for (const [d, w] of parts) {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('stroke-width', w);
+    svg.append(p);
+  }
   return svg;
 }

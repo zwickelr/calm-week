@@ -26,6 +26,7 @@ try {
   // A fresh start is fine.
 }
 if (!TABS.some(([k]) => k === ui.tab)) ui.tab = 'lists';
+if (ui.cal.mode !== 'month') ui.cal.mode = 'week';
 
 function set(patch) {
   Object.assign(ui, patch);

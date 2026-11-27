@@ -56,9 +56,9 @@ export const DEFAULT_LISTS = [
   { key: 'groceries', kind: 'shop', label: 'סופר', card: 'white', placeholder: 'חלב, לחם…' },
   { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: '#7FDED0', showColor: true, placeholder: 'אגרטל, חומרי יצירה…' },
 ];
-// Colors a list can take; tapping a list's title moves to the next one. Named ones are the
-// brand cards, hex ones are colors she is trying out.
-export const LIST_COLORS = ['#7FDED0', '#5BD3C3', '#A8EDE3', '#C3EFE8', 'lime', 'lilac', 'white'];
+// A list's color: one of the brand cards, or any hex color she picks.
+export const CARD_HEX = { lime: '#dcee6b', lilac: '#bcadf4', white: '#fbfbf9', teal: '#c3efe8' };
+export const cardHex = (card) => (card?.startsWith('#') ? card : CARD_HEX[card] ?? '#fbfbf9');
 
 export const SHOP_LISTS = { groceries: 'סופר', buy: 'כיף לקנות' };
 

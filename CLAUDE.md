@@ -22,29 +22,29 @@ lime round "+" next to it. Tokens at the top of `css/app.css`. Line icons in `js
 
 ## What's in the app (and decisions she made)
 Her own calendar, no Google (she chose this; Google Cloud asked for a card). Three tabs, icons only,
-in a white pill with a soft shadow and a lime circle for the open tab (she disliked black and lilac):
+in a white pill with a soft shadow and a purple (#a996f0) circle for the open tab:
 רשימות (main, default), יומן, רעיונות.
 No general "+" anywhere: things are added where they belong.
 - רשימות (`sections.js` ListsView): title, then a card per list, no counts and no subtitles:
   כיף לעשות (fun to-dos, lime), סידורים (not-fun to-dos, lilac), סופר (groceries, white),
   כיף לקנות (fun things to buy; color being chosen, see below; she disliked peach and turquoise), then her own lists (`state.lists`, "+ רשימה חדשה" at the
-  bottom; a custom list has a trash button). Tapping a list's title cycles its color through
-  `LIST_COLORS` (hex colors she is trying out, then the brand cards). She tried #FFAD99, #FFB5A7, #FFD670,
-  #FFE082 and liked turquoise best, but darker and more saturated; now trying #7FDED0, #5BD3C3,
-  #A8EDE3, #C3EFE8 on כיף לקנות (prefs.buyTealTest). It shows the hex code until she picks one
-  (then drop `showColor`). Each list has an add row; the round ✓ shows only
-  once something is typed. Ticking hides the item (toast with ביטול); there is no "done" section.
+  bottom; a custom list has a trash button). Each list has a small rainbow-ring button that opens the
+  phone's color picker for any exact color (`card` is a brand name or a hex). כיף לקנות shows its hex
+  code (`showColor`) while she settles on a turquoise; drop that once she picks. Each list has an add row; the round ✓ shows only
+  once something is typed (placeholders align right). Ticking fills the circle with ✓, pops brand-color
+  confetti (`confetti.js`), then hides the item (toast with ביטול); there is no "done" section.
   Slide a row right to reveal a trash button (`SwipeRow` in `ui.js`). To-dos open a details window
   (due date, priority, steps, notes, "להפוך לאירוע ביומן" which marks the task done); shopping
   items open nothing.
-- יומן (`calendar.js`): title "יומן" like רשימות; one row with the view switch as icons
-  (3 days / week / month), "היום" and the arrows. No "+": tap an empty slot or a day to add.
+- יומן (`calendar.js`): title "יומן" like רשימות; one row with the view switch as two rounded
+  calendar icons (week / month only; she dropped 3 days), "היום" and the arrows. No "+": tap an empty slot or a day to add.
   The hours window runs to the bottom of the screen (`fitCalendar`), the page itself does not
   scroll on that tab, and it opens an hour before now. Events are full color, 4px
   corners; the "now" line is black. Adding is always an event (no type tabs) and shows no toast.
 - Event window: day, then "מ־ / עד" times, category chips, then "כל היום" and the repeat dropdown
   together, then notes. Text fields show only a black underline on focus.
-- רעיונות: inner tabs עכשיו (ideas) and מתישהו (dreams & someday). Either can become a to-do.
+- רעיונות: inner tabs עכשיו (ideas) and מתישהו (dreams & someday), as tiles. Tapping opens nothing;
+  each tile has a small trash button.
 
 Calendar categories (`js/model.js`): סידורים (lilac, the not-fun stuff: doctor, bank), ספורט
 (mint), כיף (yellow: friends, family, weddings, shows), זמן לעצמי (blue), תזכורות (pink).

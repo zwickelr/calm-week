@@ -3,7 +3,7 @@ import { update, getState, itemById, eventById, newItem } from './store.js';
 export { update };
 import { uid } from './util.js';
 import { toast } from './sheet.js';
-import { LIST_COLORS } from './model.js';
+import { confetti } from './confetti.js';
 
 // ---- Items: tasks, shopping, ideas, dreams ----
 
@@ -17,10 +17,18 @@ export function editItem(id, patch) {
   update((s) => Object.assign(s.items.find((t) => t.id === id), patch));
 }
 
-// Ticking hides the item from its list, with a moment to undo.
-export function tick(id) {
-  setDone(id, true);
-  toast('סומן ✓', { action: 'ביטול', onAction: () => setDone(id, false) });
+// Ticking: the circle shows ✓, confetti pops from it, then the item leaves the list (with undo).
+export function tick(id, btn) {
+  if (btn) {
+    btn.classList.add('on');
+    btn.textContent = '✓';
+    const r = btn.getBoundingClientRect();
+    confetti(r.left + r.width / 2, r.top + r.height / 2);
+  }
+  setTimeout(() => {
+    setDone(id, true);
+    toast('סומן ✓', { action: 'ביטול', onAction: () => setDone(id, false) });
+  }, btn ? 650 : 0);
 }
 
 export function addList(label) {
@@ -28,11 +36,9 @@ export function addList(label) {
   update((s) => s.lists.push({ key, kind: 'task', label, card: 'white', custom: true }));
 }
 
-export function nextListColor(key) {
+export function setListColor(key, color) {
   update((s) => {
-    const l = s.lists.find((x) => x.key === key);
-    const i = LIST_COLORS.indexOf(l.card);
-    l.card = LIST_COLORS[(i + 1) % LIST_COLORS.length];
+    s.lists.find((x) => x.key === key).card = color;
   });
 }
 

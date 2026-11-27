@@ -27,7 +27,8 @@ const colors = (ev) => {
 
 
 export function CalendarView({ today, cal, setCal }) {
-  const { mode, anchor } = cal;
+  const { anchor } = cal;
+  const mode = cal.mode === 'month' ? 'month' : 'week';
   const days = mode === '3day' ? 3 : 7;
   const start = mode === 'week' ? startOfWeek(anchor) : mode === 'month' ? startOfMonth(anchor) : anchor;
   const step = (n) => setCal({ anchor: mode === 'month' ? addMonths(anchor, n) : addDays(start, n * days) });
@@ -39,7 +40,7 @@ export function CalendarView({ today, cal, setCal }) {
     h(
       'div',
       { class: 'cal-tools' },
-      Segmented([['3day', icon('days3', 20), '3 ימים'], ['week', icon('week', 20), 'שבוע'], ['month', icon('month', 20), 'חודש']], mode, (m) => setCal({ mode: m, anchor: m === '3day' ? today : anchor }), { cls: 'icons' }),
+      Segmented([['week', icon('week', 22), 'שבוע'], ['month', icon('month', 22), 'חודש']], mode, (m) => setCal({ mode: m }), { cls: 'icons' }),
       h(
         'div',
         { class: 'cal-nav' },
@@ -177,7 +178,7 @@ function MonthGrid(monthStart, today, setCal) {
         {
           class: `m-cell${d === today ? ' today' : ''}${out ? ' out' : ''}`,
           'aria-label': `${fromStr(d).getDate()}: ${list.length} אירועים`,
-          onclick: () => setCal({ mode: '3day', anchor: d }),
+          onclick: () => setCal({ mode: 'week', anchor: d }),
         },
         h('span', { class: 'm-num' }, fromStr(d).getDate()),
         list.slice(0, 3).map((e) => h('span', { class: 'm-ev', style: colors(e), dir: 'auto' }, e.title)),

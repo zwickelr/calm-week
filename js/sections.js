@@ -1,9 +1,9 @@
 import { h } from './dom.js';
 import { getState } from './store.js';
-import { priorityRank } from './model.js';
+import { priorityRank, cardHex } from './model.js';
 import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
 import { icon } from './icons.js';
-import { addItem, tick, removeItem, addList, removeList, nextListColor } from './actions.js';
+import { addItem, tick, removeItem, addList, removeList, setListColor } from './actions.js';
 import { openItem } from './editors.js';
 
 const items = (kind) => getState().items.filter((t) => t.kind === kind);
@@ -15,7 +15,7 @@ function ItemRow(t) {
   const title = h('span', { class: 'row-title', dir: 'auto' }, t.title, t.qty && h('span', { class: 'qty' }, ` × ${t.qty}`));
   const meta = t.kind === 'task' && (t.priority || t.due || subs) && h('span', { class: 'row-meta' }, PriorityPill(t.priority), DuePill(t.due, t.done), subs && h('span', { class: 'pill' }, subs));
   const main = t.kind === 'task' ? h('button', { class: 'row-main', onclick: () => openItem(t.id) }, title, meta) : h('div', { class: 'row-main' }, title);
-  return SwipeRow(h('div', { class: 'row-item' }, Check(false, () => tick(t.id), t.title), main), () => removeItem(t.id), t.title);
+  return SwipeRow(h('div', { class: 'row-item' }, Check(false, (e) => tick(t.id, e.currentTarget), t.title), main), () => removeItem(t.id), t.title);
 }
 
 const byPriority = (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || (a.due ?? '9').localeCompare(b.due ?? '9');
@@ -36,9 +36,18 @@ export function ListsView() {
         h(
           'div',
           { class: 'card-head' },
-          // Tapping the title tries the next color.
-          h('h2', {}, h('button', { class: 'card-title', dir: 'auto', 'aria-label': `${l.label}: לגעת כדי להחליף צבע`, onclick: () => nextListColor(l.key) }, l.label, l.showColor && h('span', { class: 'pill hex', dir: 'ltr' }, l.card))),
-          l.custom && RoundBtn('trash', `למחוק את הרשימה ${l.label}`, () => removeList(l.key), 'ghost small'),
+          h('h2', { class: 'card-title', dir: 'auto' }, l.label, l.showColor && h('span', { class: 'pill hex', dir: 'ltr' }, cardHex(l.card).toUpperCase())),
+          h(
+            'div',
+            { class: 'card-tools' },
+            l.custom && RoundBtn('trash', `למחוק את הרשימה ${l.label}`, () => removeList(l.key), 'ghost small'),
+            // The phone's own color picker: any exact color.
+            h(
+              'label',
+              { class: 'color-dot', style: { '--dot': cardHex(l.card) }, title: 'צבע' },
+              h('input', { type: 'color', value: cardHex(l.card).toLowerCase(), 'aria-label': `צבע לרשימה ${l.label}`, onchange: (e) => setListColor(l.key, e.target.value.toUpperCase()) }),
+            ),
+          ),
         ),
         list.length > 0 && h('div', { class: 'list' }, list.map(ItemRow)),
         AddRow(l.placeholder || 'להוסיף…', (title) => addItem({ kind: l.kind, title, list: l.key }), `add-${l.key}`),
@@ -70,9 +79,9 @@ export function IdeasView({ ui, set }) {
           { class: 'tiles' },
           list.map((t, i) =>
             h(
-              'button',
-              { class: `tile ${['lilac', 'lime', 'white'][i % 3]}`, onclick: () => openItem(t.id) },
-              h('span', { class: 'tile-icon' }, icon('arrow', 18)),
+              'div',
+              { class: `tile ${['lilac', 'lime', 'white'][i % 3]}` },
+              h('button', { class: 'tile-icon', 'aria-label': `למחוק: ${t.title}`, onclick: () => removeItem(t.id) }, icon('trash', 18)),
               h('span', { class: 'tile-title', dir: 'auto' }, t.title),
               t.notes && h('span', { class: 'tile-notes', dir: 'auto' }, t.notes),
             ),
