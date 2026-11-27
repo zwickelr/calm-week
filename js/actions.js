@@ -36,12 +36,6 @@ export function addList(label) {
   update((s) => s.lists.push({ key, kind: 'task', label, card: 'white', custom: true }));
 }
 
-export function setListColor(key, color) {
-  update((s) => {
-    s.lists.find((x) => x.key === key).card = color;
-  });
-}
-
 export function removeList(key) {
   const s0 = getState();
   const list = s0.lists.find((l) => l.key === key);

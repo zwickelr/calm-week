@@ -1,9 +1,9 @@
 import { h } from './dom.js';
 import { getState } from './store.js';
-import { priorityRank, cardHex } from './model.js';
+import { priorityRank } from './model.js';
 import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
 import { icon } from './icons.js';
-import { addItem, tick, removeItem, addList, removeList, setListColor } from './actions.js';
+import { addItem, tick, removeItem, addList, removeList } from './actions.js';
 import { openItem } from './editors.js';
 
 const items = (kind) => getState().items.filter((t) => t.kind === kind);
@@ -36,17 +36,11 @@ export function ListsView() {
         h(
           'div',
           { class: 'card-head' },
-          h('h2', { class: 'card-title', dir: 'auto' }, l.label, l.showColor && h('span', { class: 'pill hex', dir: 'ltr' }, cardHex(l.card).toUpperCase())),
+          h('h2', { class: 'card-title', dir: 'auto' }, l.label),
           h(
             'div',
             { class: 'card-tools' },
             l.custom && RoundBtn('trash', `למחוק את הרשימה ${l.label}`, () => removeList(l.key), 'ghost small'),
-            // The phone's own color picker: any exact color.
-            h(
-              'label',
-              { class: 'color-dot', style: { '--dot': cardHex(l.card) }, title: 'צבע' },
-              h('input', { type: 'color', value: cardHex(l.card).toLowerCase(), 'aria-label': `צבע לרשימה ${l.label}`, onchange: (e) => setListColor(l.key, e.target.value.toUpperCase()) }),
-            ),
           ),
         ),
         list.length > 0 && h('div', { class: 'list' }, list.map(ItemRow)),

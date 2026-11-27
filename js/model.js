@@ -54,12 +54,8 @@ export const DEFAULT_LISTS = [
   { key: 'fun', kind: 'task', label: 'כיף לעשות', card: 'lime', placeholder: 'סדנה, טיול, לפגוש חברה…' },
   { key: 'chores', kind: 'task', label: 'סידורים', card: 'lilac', placeholder: 'לקבוע תור, להתקשר, לחדש…' },
   { key: 'groceries', kind: 'shop', label: 'סופר', card: 'white', placeholder: 'חלב, לחם…' },
-  { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: '#7FDED0', showColor: true, placeholder: 'אגרטל, חומרי יצירה…' },
+  { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: '#9EF3F5', placeholder: 'אגרטל, חומרי יצירה…' },
 ];
-// A list's color: one of the brand cards, or any hex color she picks.
-export const CARD_HEX = { lime: '#dcee6b', lilac: '#bcadf4', white: '#fbfbf9', teal: '#c3efe8' };
-export const cardHex = (card) => (card?.startsWith('#') ? card : CARD_HEX[card] ?? '#fbfbf9');
-
 export const SHOP_LISTS = { groceries: 'סופר', buy: 'כיף לקנות' };
 
 export const IDEA_STATUS = {

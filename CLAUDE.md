@@ -27,10 +27,9 @@ in a white pill with a soft shadow and a purple (#a996f0) circle for the open ta
 No general "+" anywhere: things are added where they belong.
 - רשימות (`sections.js` ListsView): title, then a card per list, no counts and no subtitles:
   כיף לעשות (fun to-dos, lime), סידורים (not-fun to-dos, lilac), סופר (groceries, white),
-  כיף לקנות (fun things to buy; color being chosen, see below; she disliked peach and turquoise), then her own lists (`state.lists`, "+ רשימה חדשה" at the
-  bottom; a custom list has a trash button). Each list has a small rainbow-ring button that opens the
-  phone's color picker for any exact color (`card` is a brand name or a hex). כיף לקנות shows its hex
-  code (`showColor`) while she settles on a turquoise; drop that once she picks. Each list has an add row; the round ✓ shows only
+  כיף לקנות (fun things to buy, #9EF3F5), then her own lists (`state.lists`, "+ רשימה חדשה" at the
+  bottom; a custom list has a trash button). A list's `card` is a brand name or a hex color.
+  After testing colors (and a color picker she then removed), כיף לקנות is #9EF3F5. Each list has an add row; the round ✓ shows only
   once something is typed (placeholders align right). Ticking fills the circle with ✓, pops brand-color
   confetti (`confetti.js`), then hides the item (toast with ביטול); there is no "done" section.
   Slide a row right to reveal a trash button (`SwipeRow` in `ui.js`). To-dos open a details window
