@@ -1,6 +1,6 @@
 import { h, fill } from './dom.js';
 import { openSheet, toast } from './sheet.js';
-import { itemById, eventById } from './store.js';
+import { itemById, eventById, getState } from './store.js';
 import { KINDS } from './model.js';
 import { TitleField, ItemForm, EventForm } from './forms.js';
 import { editItem, setDone, removeItem, promoteToTask, saveEvent, taskToEvent, removeEvent } from './actions.js';
@@ -69,12 +69,12 @@ export function openItem(id) {
     return h(
       'div',
       { class: 'sheet-body' },
-      h('div', { class: 'sheet-kind' }, KINDS[t.kind].label),
+      h('div', { class: 'sheet-kind' }, getState().lists.find((l) => l.key === t.list)?.label ?? KINDS[t.kind].label),
       TitleField(d, PLACEHOLDER[t.kind], save, false),
       ItemForm(d),
       Actions(
         Btn('שמירה', save),
-        (t.kind === 'task' || t.kind === 'shop') && Btn(t.done ? 'להחזיר' : t.kind === 'shop' ? 'קניתי ✓' : 'עשיתי ✓', done, 'mint-btn'),
+        t.kind === 'task' && Btn(t.done ? 'להחזיר' : 'עשיתי ✓', done, 'mint-btn'),
       ),
       extra.length > 0 && Actions(...extra),
       h('button', { class: 'link-btn danger', onclick: () => {

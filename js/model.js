@@ -48,13 +48,15 @@ export const PRIORITIES = {
 export const PRIORITY_ORDER = ['urgent', 'soon', 'whenever'];
 export const priorityRank = (p) => (p ? PRIORITY_ORDER.indexOf(p) : 3);
 
-// The lists on the main tab. Groceries and "to buy" are both shopping items (kind 'shop').
-export const LISTS = [
-  { key: 'todo', kind: 'task', label: 'לעשות', hint: 'דברים שצריך לסגור, בלי שעה ביומן', placeholder: 'לקבוע תור, להתקשר, לבדוק…', card: 'lilac' },
-  { key: 'groceries', kind: 'shop', list: 'groceries', label: 'סופר', hint: 'אוכל ודברים לבית', placeholder: 'חלב, לחם…', card: 'lime' },
-  { key: 'buy', kind: 'shop', list: 'buy', label: 'לקנות', hint: 'כל מה שלא מהסופר, דחוף או סתם בא לי', placeholder: 'אגרטל, חומרי יצירה…', card: 'white' },
+// The lists on the main tab. She can add her own (stored in state.lists, kind 'task').
+// Shopping lists hold kind 'shop' items, which open no details window.
+export const DEFAULT_LISTS = [
+  { key: 'fun', kind: 'task', label: 'כיף לעשות', card: 'lime', placeholder: 'סדנה, טיול, לפגוש חברה…' },
+  { key: 'chores', kind: 'task', label: 'סידורים', card: 'lilac', placeholder: 'לקבוע תור, להתקשר, לחדש…' },
+  { key: 'groceries', kind: 'shop', label: 'סופר', card: 'white', placeholder: 'חלב, לחם…' },
+  { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: 'peach', placeholder: 'אגרטל, חומרי יצירה…' },
 ];
-export const SHOP_LISTS = { groceries: 'סופר', buy: 'לקנות' };
+export const SHOP_LISTS = { groceries: 'סופר', buy: 'כיף לקנות' };
 
 export const IDEA_STATUS = {
   captured: 'נשמר',

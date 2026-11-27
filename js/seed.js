@@ -7,11 +7,10 @@ const item = (kind, title, extra = {}) => newItem({ id: uid(), kind, title, ...e
 export function seed() {
   return {
     items: [
-      item('task', 'לקבוע תור לרופאת עור', { tags: ['בריאות'], priority: 'soon', avoiding: true }),
-      item('task', 'לבדוק שיעורי ציור', { tags: ['אישי'] }),
+      item('task', 'לקבוע תור לרופאת עור', { list: 'chores', priority: 'soon' }),
+      item('task', 'לבדוק שיעורי ציור', { list: 'fun' }),
       item('shop', 'חלב', { list: 'groceries' }),
-      item('shop', 'מרשם לתרופה', { list: 'buy', priority: 'soon' }),
-      item('shop', 'אגרטל', { list: 'buy' }),
+            item('shop', 'אגרטל', { list: 'buy' }),
       item('shop', 'קומקום', { list: 'buy' }),
       item('idea', 'לעצב ספר על תה', { status: 'exploring' }),
       item('idea', 'לתכנן טקס תה לחברים'),

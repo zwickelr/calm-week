@@ -16,6 +16,31 @@ export function editItem(id, patch) {
   update((s) => Object.assign(s.items.find((t) => t.id === id), patch));
 }
 
+// Ticking hides the item from its list, with a moment to undo.
+export function tick(id) {
+  setDone(id, true);
+  toast('סומן ✓', { action: 'ביטול', onAction: () => setDone(id, false) });
+}
+
+export function addList(label) {
+  const key = uid();
+  update((s) => s.lists.push({ key, kind: 'task', label, card: 'white', custom: true }));
+}
+
+export function removeList(key) {
+  const s0 = getState();
+  const list = s0.lists.find((l) => l.key === key);
+  const items = s0.items.filter((t) => t.list === key);
+  update((s) => {
+    s.lists = s.lists.filter((l) => l.key !== key);
+    s.items = s.items.filter((t) => t.list !== key);
+  });
+  toast(`הרשימה "${list.label}" נמחקה`, { action: 'ביטול', onAction: () => update((s) => {
+    s.lists.push(list);
+    s.items.push(...items);
+  }) });
+}
+
 export function setDone(id, done) {
   update((s) => {
     const t = s.items.find((x) => x.id === id);
@@ -35,8 +60,8 @@ export function removeItem(id) {
 // An idea or dream becomes a task in place: same record, notes and tags kept.
 export function promoteToTask(id) {
   const t = itemById(id);
-  editItem(id, { kind: 'task', origin: t.kind, done: false });
-  toast('עבר לרשימת לעשות 🌱');
+  editItem(id, { kind: 'task', list: 'fun', origin: t.kind, done: false });
+  toast('עבר לכיף לעשות 🌱');
 }
 
 export function clearBought() {

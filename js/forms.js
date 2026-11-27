@@ -2,7 +2,7 @@ import { h, fill } from './dom.js';
 import { Segmented, Check } from './ui.js';
 import { icon } from './icons.js';
 import { uid, pad } from './util.js';
-import { PRIORITIES, PRIORITY_ORDER, SHOP_LISTS, IDEA_STATUS, TASK_TAGS, CATEGORIES, CATEGORY_ORDER, REPEATS, textOn } from './model.js';
+import { PRIORITIES, PRIORITY_ORDER, SHOP_LISTS, IDEA_STATUS, CATEGORIES, CATEGORY_ORDER, REPEATS, textOn } from './model.js';
 import { hebrewLabel } from './dates.js';
 
 // The fields for each kind. Each form edits a draft in place and repaints itself;
@@ -72,25 +72,6 @@ function fieldsFor(d, paint) {
         d.priority = v;
         paint();
       }, { allowNone: true }),
-      Label('תגיות'),
-      h(
-        'div',
-        { class: 'chips' },
-        [...new Set([...TASK_TAGS, ...d.tags])].map((t) =>
-          h('button', { class: `chip${d.tags.includes(t) ? ' on' : ''}`, onclick: () => {
-            d.tags = d.tags.includes(t) ? d.tags.filter((x) => x !== t) : [...d.tags, t];
-            paint();
-          } }, t),
-        ),
-        h(
-          'button',
-          { class: `chip avoid${d.avoiding ? ' on' : ''}`, onclick: () => {
-            d.avoiding = !d.avoiding;
-            paint();
-          } },
-          'דוחה את זה',
-        ),
-      ),
       Label('שלבים'),
       Subtasks(d, paint),
       Notes(d),

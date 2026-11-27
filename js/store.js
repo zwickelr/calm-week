@@ -1,11 +1,11 @@
 import { seed } from './seed.js';
 import { addMinutes } from './dates.js';
-import { OLD_CATEGORY, SHOP_LISTS } from './model.js';
+import { OLD_CATEGORY, DEFAULT_LISTS } from './model.js';
 
 // Everything stays in this browser (localStorage); a backup file can be saved to iCloud.
-// state = { v: 2, items: [...], events: [...], prefs: {} }
+// state = { v: 2, lists: [...], items: [...], events: [...], prefs: {} }
 //   item:  { id, kind: task|shop|idea|dream, title, notes, done, doneAt, createdAt,
-//            priority, due, tags[], avoiding, subtasks[], list (shop), qty (shop), status (idea) }
+//            priority, due, tags[], avoiding, subtasks[], list (its list's key), qty (shop), status (idea) }
 //   event: { id, title, date, time, end, span, category, notes, repeat, skip[], fromTask }
 const KEY = 'calm-week-v1';
 let state;
@@ -97,8 +97,13 @@ export function migrate(s) {
     e.notes ??= '';
   }
   s.items = s.items.map(newItem);
-  // Shopping is two lists now: groceries, and everything else.
-  for (const t of s.items) if (t.kind === 'shop' && !(t.list in SHOP_LISTS)) t.list = 'buy';
+  // The lists, including her own. Every task or shopping item belongs to one of them.
+  s.lists ??= DEFAULT_LISTS.map((l) => ({ ...l }));
+  const keys = new Set(s.lists.map((l) => l.key));
+  for (const t of s.items) {
+    if (t.kind === 'shop' && !keys.has(t.list)) t.list = t.list === 'groceries' ? 'groceries' : 'buy';
+    if (t.kind === 'task' && !keys.has(t.list)) t.list = 'chores';
+  }
   return s;
 }
 
@@ -116,7 +121,7 @@ export function newItem(fields) {
     tags: [],
     avoiding: false,
     subtasks: [],
-    list: 'groceries',
+    list: null,
     qty: '',
     status: 'captured',
     ...fields,

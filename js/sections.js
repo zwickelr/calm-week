@@ -1,65 +1,43 @@
 import { h } from './dom.js';
 import { getState } from './store.js';
-import { LISTS, priorityRank } from './model.js';
-import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow } from './ui.js';
+import { priorityRank } from './model.js';
+import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
 import { icon } from './icons.js';
-import { addItem, setDone, update } from './actions.js';
+import { addItem, tick, removeItem, addList, removeList } from './actions.js';
 import { openItem } from './editors.js';
 
 const items = (kind) => getState().items.filter((t) => t.kind === kind);
 
-// One line in any list: tick, title, a few quiet details. Tap to open.
+// One line in a list: tick, title, a few quiet details. To-dos open their details on tap;
+// shopping items don't. Slide right to delete.
 function ItemRow(t) {
-  const subs = t.subtasks?.length ? `${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}` : null;
-  return h(
-    'div',
-    { class: `row-item${t.done ? ' done' : ''}` },
-    Check(t.done, () => setDone(t.id, !t.done), t.title),
-    h(
-      'button',
-      { class: 'row-main', onclick: () => openItem(t.id) },
-      h('span', { class: 'row-title', dir: 'auto' }, t.title, t.qty && h('span', { class: 'qty' }, ` × ${t.qty}`)),
-      (t.priority || t.due || subs) && h('span', { class: 'row-meta' }, PriorityPill(t.priority), DuePill(t.due, t.done), subs && h('span', { class: 'pill' }, subs)),
-    ),
-  );
+  const subs = t.subtasks?.length ? `${t.subtasks.filter((x) => x.done).length}/${t.subtasks.length}` : null;
+  const title = h('span', { class: 'row-title', dir: 'auto' }, t.title, t.qty && h('span', { class: 'qty' }, ` × ${t.qty}`));
+  const meta = t.kind === 'task' && (t.priority || t.due || subs) && h('span', { class: 'row-meta' }, PriorityPill(t.priority), DuePill(t.due, t.done), subs && h('span', { class: 'pill' }, subs));
+  const main = t.kind === 'task' ? h('button', { class: 'row-main', onclick: () => openItem(t.id) }, title, meta) : h('div', { class: 'row-main' }, title);
+  return SwipeRow(h('div', { class: 'row-item' }, Check(false, () => tick(t.id), t.title), main), () => removeItem(t.id), t.title);
 }
 
 const byPriority = (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || (a.due ?? '9').localeCompare(b.due ?? '9');
 
-const inList = (l) => (t) => t.kind === l.kind && (!l.list || t.list === l.list);
-
 // ---------- Lists: the main tab ----------
 export function ListsView() {
-  const all = getState().items;
-  const done = all.filter((t) => t.done && LISTS.some((l) => inList(l)(t)));
+  const { items, lists } = getState();
   return h(
     'section',
     { class: 'page' },
     PageHead('רשימות', null),
-    LISTS.map((l) => {
-      const list = all.filter((t) => inList(l)(t) && !t.done).sort(byPriority);
+    lists.map((l) => {
+      const list = items.filter((t) => t.list === l.key && t.kind === l.kind && !t.done).sort(byPriority);
       return h(
         'section',
         { class: `card ${l.card}` },
-        h(
-          'div',
-          { class: 'card-head' },
-          h('div', {}, h('h2', { class: 'card-title' }, l.label, list.length > 0 && h('span', { class: 'count' }, list.length)), h('p', { class: 'card-sub' }, l.hint)),
-        ),
+        h('div', { class: 'card-head' }, h('h2', { class: 'card-title', dir: 'auto' }, l.label), l.custom && RoundBtn('trash', `למחוק את הרשימה ${l.label}`, () => removeList(l.key), 'ghost small')),
         list.length > 0 && h('div', { class: 'list' }, list.map(ItemRow)),
-        AddRow(l.placeholder, (title) => addItem({ kind: l.kind, title, ...(l.list ? { list: l.list } : {}) }), `add-${l.key}`),
+        AddRow(l.placeholder || 'להוסיף…', (title) => addItem({ kind: l.kind, title, list: l.key }), `add-${l.key}`),
       );
     }),
-    done.length > 0 &&
-      h(
-        'details',
-        { class: 'card white bought' },
-        h('summary', { class: 'card-title' }, `סומנו (${done.length})`),
-        h('div', { class: 'list' }, done.map(ItemRow)),
-        h('button', { class: 'link-btn', onclick: () => update((s) => {
-          s.items = s.items.filter((t) => !done.includes(t));
-        }) }, 'לנקות'),
-      ),
+    h('section', { class: 'card new-list' }, AddRow('+ רשימה חדשה', addList, 'add-list')),
   );
 }
 

@@ -21,17 +21,21 @@ type (300 for titles), a floating dark translucent pill tab bar with a black act
 lime round "+" next to it. Tokens at the top of `css/app.css`. Line icons in `js/icons.js`.
 
 ## What's in the app (and decisions she made)
-Her own calendar, no Google (she chose this; Google Cloud asked for a card). Three tabs, icons only
-in a floating dark pill: רשימות (main, default), יומן, רעיונות. No general "+": things are added
-where they belong (each list's add row with a round ✓ button, or the calendar).
-- רשימות (`sections.js` ListsView), cards like the old shopping screen (`LISTS` in `model.js`):
-  לעשות (tasks, no time), סופר (groceries), לקנות (everything else to buy; priority and a
-  need-by date tell urgent from someday). Ticked items fold into "סומנו" at the bottom.
-  A task can become a calendar event ("להפוך לאירוע ביומן"): the task is marked done, no duplicate.
-- יומן (`calendar.js`): 3 days / week / month. No big date title and no category filter (she
-  removed them); the + / היום / arrows sit together. Hours scroll in their own window and open an
-  hour before now. Tap an empty slot or a day to add. Events are full color (not dimmed when past),
-  4px corners; the "now" line is black. Adding is always an event (no type tabs) and shows no toast.
+Her own calendar, no Google (she chose this; Google Cloud asked for a card). Three tabs, icons only,
+in a lilac pill with a lime circle for the open tab: רשימות (main, default), יומן, רעיונות.
+No general "+" anywhere: things are added where they belong.
+- רשימות (`sections.js` ListsView): title, then a card per list, no counts and no subtitles:
+  כיף לעשות (fun to-dos, lime), סידורים (not-fun to-dos, lilac), סופר (groceries, white),
+  כיף לקנות (fun things to buy, peach), then her own lists (`state.lists`, "+ רשימה חדשה" at the
+  bottom; a custom list has a trash button). Each list has an add row; the round ✓ shows only
+  once something is typed. Ticking hides the item (toast with ביטול); there is no "done" section.
+  Slide a row right to reveal a trash button (`SwipeRow` in `ui.js`). To-dos open a details window
+  (due date, priority, steps, notes, "להפוך לאירוע ביומן" which marks the task done); shopping
+  items open nothing.
+- יומן (`calendar.js`): title "יומן" like רשימות; one row with the view switch as icons
+  (3 days / week / month), "היום" and the arrows. No "+": tap an empty slot or a day to add.
+  Hours scroll in their own window and open an hour before now. Events are full color, 4px
+  corners; the "now" line is black. Adding is always an event (no type tabs) and shows no toast.
 - Event window: day, then "מ־ / עד" times, category chips, then "כל היום" and the repeat dropdown
   together, then notes. Text fields show only a black underline on focus.
 - רעיונות: inner tabs עכשיו (ideas) and מתישהו (dreams & someday). Either can become a to-do.
@@ -43,7 +47,7 @@ yearly by the Hebrew date (memorial days / אזכרה), see `js/recur.js`. Delet
 asks "רק הפעם" (adds to `skip`) or the whole series.
 
 Removed on her request: the backup screen (a quiet 7-day local snapshot still runs), the Today
-and Tasks tabs, the general "+", the event toast. Limits she knows about: no notifications when the
+and Tasks tabs, every general "+", the event toast, the done section, list counts and subtitles. Limits she knows about: no notifications when the
 app is closed (would need a server); data lives only on the phone.
 
 ## Data

@@ -3,9 +3,10 @@ import { getState } from './store.js';
 import { addDays, startOfWeek, startOfMonth, addMonths, monthLabel, weekDays, dow, fromStr, nowHM } from './dates.js';
 import { occurrences } from './recur.js';
 import { categoryColor, textOn } from './model.js';
-import { Segmented, RoundBtn } from './ui.js';
+import { Segmented, RoundBtn, PageHead } from './ui.js';
 import { openNewEvent, openEvent } from './editors.js';
 import { pad } from './util.js';
+import { icon } from './icons.js';
 
 // Calendar: 3 days, a week (Sunday left, like Google Calendar) or a month.
 // The hours sit in a short window that scrolls on its own and opens an hour before now.
@@ -30,19 +31,18 @@ export function CalendarView({ today, cal, setCal }) {
   const days = mode === '3day' ? 3 : 7;
   const start = mode === 'week' ? startOfWeek(anchor) : mode === 'month' ? startOfMonth(anchor) : anchor;
   const step = (n) => setCal({ anchor: mode === 'month' ? addMonths(anchor, n) : addDays(start, n * days) });
-  const addDate = mode === '3day' && anchor > today ? anchor : today;
 
   const el = h(
     'section',
     { class: 'page cal-page' },
+    PageHead('יומן', null),
     h(
       'div',
       { class: 'cal-tools' },
-      Segmented([['3day', '3 ימים'], ['week', 'שבוע'], ['month', 'חודש']], mode, (m) => setCal({ mode: m, anchor: m === '3day' ? today : anchor })),
+      Segmented([['3day', icon('days3', 20), '3 ימים'], ['week', icon('week', 20), 'שבוע'], ['month', icon('month', 20), 'חודש']], mode, (m) => setCal({ mode: m, anchor: m === '3day' ? today : anchor }), { cls: 'icons' }),
       h(
         'div',
         { class: 'cal-nav' },
-        RoundBtn('plus', 'אירוע חדש', () => openNewEvent({ date: addDate }), 'dark small'),
         h('button', { class: 'chip', onclick: () => setCal({ anchor: today }) }, 'היום'),
         h(
           'div',
