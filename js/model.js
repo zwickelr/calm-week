@@ -54,7 +54,7 @@ export const DEFAULT_LISTS = [
   { key: 'fun', kind: 'task', label: 'כיף לעשות', card: 'lime', placeholder: 'סדנה, טיול, לפגוש חברה…' },
   { key: 'chores', kind: 'task', label: 'סידורים', card: 'lilac', placeholder: 'לקבוע תור, להתקשר, לחדש…' },
   { key: 'groceries', kind: 'shop', label: 'סופר', card: 'white', placeholder: 'חלב, לחם…' },
-  { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: '#9EE7FF', placeholder: 'אגרטל, חומרי יצירה…' },
+  { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: '#FFAD99', placeholder: 'אגרטל, חומרי יצירה…' },
 ];
 export const SHOP_LISTS = { groceries: 'סופר', buy: 'כיף לקנות' };
 

@@ -100,20 +100,21 @@ export function migrate(s) {
   // The lists, including her own. Every task or shopping item belongs to one of them.
   s.lists ??= DEFAULT_LISTS.map((l) => ({ ...l }));
   for (const l of s.lists) if (l.card === 'peach') l.card = 'teal'; // she didn't like the orange
-  // Her pick for "כיף לקנות" after trying colors: #9EE7FF. The color test is over.
+  // The color test for "כיף לקנות" is over (see below for her pick).
   if (!s.prefs.buyColorPicked) {
     s.lists = s.lists.filter((l) => l.key !== 'color-test');
     const buy = s.lists.find((l) => l.key === 'buy');
     if (buy) {
-      buy.card = '#9EE7FF';
+      buy.card = '#FFAD99';
       delete buy.showColor;
     }
     s.prefs.buyColorPicked = true;
   }
-  if (!s.prefs.buyColor9EE7FF) {
+  // Her latest pick for "כיף לקנות" (after #9EF3F5 and #9EE7FF): coral #FFAD99.
+  if (!s.prefs.buyColorFFAD99) {
     const buy = s.lists.find((l) => l.key === 'buy');
-    if (buy) buy.card = '#9EE7FF';
-    s.prefs.buyColor9EE7FF = true;
+    if (buy) buy.card = '#FFAD99';
+    s.prefs.buyColorFFAD99 = true;
   }
   const keys = new Set(s.lists.map((l) => l.key));
   for (const t of s.items) {
