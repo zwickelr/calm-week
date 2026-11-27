@@ -1,17 +1,18 @@
 import { h } from './dom.js';
-import { getState } from './store.js';
 import { weekDays, dow, fromStr, nowHM } from './dates.js';
-import { TYPES } from './types.js';
-import { openTaskEditor } from './editor.js';
-import { openQuickAdd } from './quickAdd.js';
-import { openSuggestionSheet } from './suggest.js';
+import { openEventEditor } from './eventEditor.js';
+import { textOn } from './colors.js';
 import { pad } from './util.js';
 
 // Week grid like Google Calendar: Sunday on the left, hours down the side.
-export const START_HOUR = 7;
+// The whole day (00–24) sits in a short window that scrolls on its own.
+export const START_HOUR = 0;
 export const END_HOUR = 24;
 export const HOUR_PX = 28;
 const DAY_LETTERS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+
+// The window keeps its scroll across re-renders; it first opens an hour before now.
+let scrollTop = null;
 
 const toMin = (t) => {
   const [hh, mm] = t.split(':').map(Number);
@@ -22,41 +23,53 @@ const topPx = (m) => ((clampMin(m) - START_HOUR * 60) / 60) * HOUR_PX;
 
 export function WeekView(ctx) {
   const days = weekDays(ctx.weekStart);
+  const scroller = h(
+    'div',
+    { class: 'cal-scroll', onscroll: (e) => (scrollTop = e.target.scrollTop) },
+    h('div', { class: 'cal-body', style: { height: `${(END_HOUR - START_HOUR) * HOUR_PX}px`, '--hour': `${HOUR_PX}px` } }, Gutter(), days.map((d) => DayColumn(d, ctx))),
+  );
   const el = h(
     'div',
     { class: 'cal', dir: 'ltr' },
     h('div', { class: 'cal-head' }, h('div'), days.map((d) => DayHead(d, ctx.today))),
     h('div', { class: 'cal-allday' }, h('div', { class: 'cal-gutter-label' }, 'כל היום'), days.map((d) => AllDayCell(d, ctx))),
-    h('div', { class: 'cal-body', style: { height: `${(END_HOUR - START_HOUR) * HOUR_PX}px`, '--hour': `${HOUR_PX}px` } }, Gutter(), days.map((d) => DayColumn(d, ctx))),
+    scroller,
   );
   addSwipe(el, ctx);
   return el;
 }
 
+// Call once the view is on screen, so the scroll position can be set.
+export function restoreScroll() {
+  const s = document.querySelector('.cal-scroll');
+  if (!s) return;
+  if (scrollTop == null) scrollTop = Math.max(0, (Number(nowHM().slice(0, 2)) - 1 - START_HOUR) * HOUR_PX);
+  s.scrollTop = scrollTop;
+}
+
 function DayHead(day, today) {
   return h(
     'button',
-    { class: `cal-dayhead${day === today ? ' today' : ''}${day < today ? ' past' : ''}`, onclick: () => openQuickAdd({ date: day }) },
+    { class: `cal-dayhead${day === today ? ' today' : ''}${day < today ? ' past' : ''}`, onclick: () => openEventEditor({ date: day }) },
     h('span', { class: 'cal-dayname' }, DAY_LETTERS[dow(day)]),
     h('span', { class: 'cal-daynum' }, fromStr(day).getDate()),
   );
 }
 
+const colors = (ev) => ({ '--c': ev.color, '--t': textOn(ev.color) });
+
 function AllDayCell(day, ctx) {
-  const tasks = getState().tasks.filter((t) => t.date === day && !t.time);
-  const events = ctx.events.filter((e) => e.date === day && !e.time);
-  return h(
+  const cell = h(
     'div',
-    { class: `cal-allday-cell${day < ctx.today ? ' past' : ''}` },
-    events.map((e) => h('div', { class: 'chip-ev', style: { '--c': e.color || '#c9c2b8' }, dir: 'auto' }, e.title)),
-    tasks.map((t) =>
-      h(
-        'button',
-        { class: `chip-task type-${t.type}${t.done ? ' done' : ''}`, style: { '--c': TYPES[t.type].color }, dir: 'auto', onclick: () => openTaskEditor(t.id) },
-        t.title,
-      ),
-    ),
+    {
+      class: `cal-allday-cell${day < ctx.today ? ' past' : ''}`,
+      onclick: (e) => e.target === cell && openEventEditor({ date: day }),
+    },
+    ctx.events
+      .filter((e) => e.date === day && !e.time)
+      .map((e) => h('button', { class: 'chip-ev', style: colors(e), dir: 'auto', onclick: () => openEventEditor(e) }, e.title)),
   );
+  return cell;
 }
 
 function Gutter() {
@@ -68,14 +81,9 @@ function Gutter() {
 }
 
 function DayColumn(day, ctx) {
-  const blocks = [
-    ...ctx.events
-      .filter((e) => e.date === day && e.time)
-      .map((e) => ({ s: toMin(e.time), e: e.end && e.end > e.time ? toMin(e.end) : toMin(e.time) + 60, ev: e })),
-    ...getState()
-      .tasks.filter((t) => t.date === day && t.time)
-      .map((t) => ({ s: toMin(t.time), e: toMin(t.time) + (t.duration || 60), task: t })),
-  ];
+  const blocks = ctx.events
+    .filter((e) => e.date === day && e.time)
+    .map((e) => ({ s: toMin(e.time), e: e.end && e.end > e.time ? toMin(e.end) : Math.min(toMin(e.time) + 60, 24 * 60), ev: e }));
   layoutLanes(blocks);
   const col = h(
     'div',
@@ -83,12 +91,13 @@ function DayColumn(day, ctx) {
       class: `cal-col${day === ctx.today ? ' today' : ''}${day < ctx.today ? ' past' : ''}`,
       onclick: (e) => {
         if (e.target !== col) return;
-        const hour = Math.floor(e.offsetY / HOUR_PX) + START_HOUR;
-        openQuickAdd({ date: day, time: `${pad(Math.min(hour, 23))}:00` });
+        // Snap to the half hour that was tapped.
+        const half = Math.floor(e.offsetY / (HOUR_PX / 2));
+        const m = Math.min(START_HOUR * 60 + half * 30, 23 * 60);
+        openEventEditor({ date: day, time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}` });
       },
     },
     blocks.map(Block),
-    ctx.suggestion?.date === day && SuggestionBlock(ctx.suggestion, ctx),
     day === ctx.today && h('div', { class: 'cal-now', style: { top: `${topPx(toMin(nowHM()))}px` } }),
   );
   return col;
@@ -96,40 +105,22 @@ function DayColumn(day, ctx) {
 
 function Block(b) {
   const height = Math.max(topPx(b.e) - topPx(b.s), 16);
-  const style = {
-    top: `${topPx(b.s)}px`,
-    height: `${height - 2}px`,
-    left: `calc(${(b.lane / b.lanes) * 100}% + 1px)`,
-    width: `calc(${100 / b.lanes}% - 2px)`,
-  };
-  if (b.ev) {
-    return h(
-      'div',
-      { class: 'cal-block ev', style: { ...style, '--c': b.ev.color || '#c9c2b8' }, dir: 'auto', title: b.ev.title },
-      h('span', { class: 'cal-block-title' }, b.ev.title),
-    );
-  }
-  const t = b.task;
-  return h(
-    'button',
-    { class: `cal-block task type-${t.type}${t.done ? ' done' : ''}`, style: { ...style, '--c': TYPES[t.type].color }, dir: 'auto', onclick: () => openTaskEditor(t.id) },
-    // No emoji in narrow blocks: the color already says the type.
-    h('span', { class: 'cal-block-title' }, t.title),
-  );
-}
-
-// A dashed, quiet block where there's free time; tapping it asks gently.
-function SuggestionBlock(sg, ctx) {
-  const s = toMin(sg.start);
   return h(
     'button',
     {
-      class: 'cal-block ghost',
-      style: { top: `${topPx(s)}px`, height: `${topPx(toMin(sg.end)) - topPx(s) - 2}px`, left: '1px', width: 'calc(100% - 2px)' },
-      'aria-label': `זמן פנוי: אולי ${sg.task.title}?`,
-      onclick: () => openSuggestionSheet(sg, ctx.onSkip),
+      class: 'cal-block',
+      style: {
+        top: `${topPx(b.s)}px`,
+        height: `${height - 2}px`,
+        left: `calc(${(b.lane / b.lanes) * 100}% + 1px)`,
+        width: `calc(${100 / b.lanes}% - 2px)`,
+        ...colors(b.ev),
+      },
+      dir: 'auto',
+      title: b.ev.title,
+      onclick: () => openEventEditor(b.ev),
     },
-    h('span', { class: 'cal-block-title' }, '✨ פנוי'),
+    h('span', { class: 'cal-block-title' }, b.ev.title),
   );
 }
 

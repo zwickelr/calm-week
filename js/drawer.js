@@ -2,15 +2,15 @@ import { h } from './dom.js';
 import { getState } from './store.js';
 import { TYPES, TYPE_ORDER } from './types.js';
 import { addTask, setDone } from './actions.js';
-import { openTaskEditor, openScheduleSheet } from './editor.js';
+import { openTaskEditor } from './editor.js';
 
 // Typed-but-unsaved text per list survives re-renders; which list to refocus after adding.
 const drafts = {};
 let refocus = null;
 
-// Everything without a day, as open lists. Every list has its own add row.
+// The lists: just lists, never on the calendar. Every list has its own add row.
 export function DrawerView() {
-  const items = getState().tasks.filter((t) => !t.done && !t.date);
+  const items = getState().tasks.filter((t) => !t.done);
   return h(
     'section',
     { class: 'drawer' },
@@ -33,9 +33,7 @@ function DrawerItem(t) {
     'div',
     { class: 'ditem' },
     h('button', { class: 'ditem-title', onclick: () => openTaskEditor(t.id) }, t.title),
-    t.type === 'buy'
-      ? h('button', { class: 'tag mint', onclick: () => setDone(t.id, true) }, 'קניתי ✓')
-      : h('button', { class: 'tag yellow', onclick: () => openScheduleSheet(t.id) }, '+ ליומן'),
+    h('button', { class: 'tag mint', onclick: () => setDone(t.id, true) }, t.type === 'buy' ? 'קניתי ✓' : '✓'),
   );
 }
 

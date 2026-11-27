@@ -19,29 +19,32 @@ lilac (#d6c8fb) and mint (#8ef0c6) cards, black pill buttons. Not the typical AI
 Colors live as variables at the top of `css/app.css`.
 
 ## What's in the app (and decisions she made)
-- Week view like Google Calendar's week with hours (07:00–24:00), short rows and small text.
-  Blocks show no time and no emoji. Tapping an empty slot prefills the add bar with that day/time.
-  Swipe or ‹ › to change week; header shows only the week range and "להשבוע".
-- Free-time suggestion block ("✨ פנוי") and a weekly planning banner.
-- Under the calendar: lists of tasks without a day (errands, sport, social, fixed, solo,
-  markers, someday, ideas, buy), always open, no titles, each with its own add row.
-  "+ ליומן" schedules an item; buy items get "קניתי ✓".
-- Add bar always open at the bottom: text input with the add button in the same row, then
-  three dropdowns in one row — type, day (only dates, chronological, no "today/tomorrow"),
-  time (every 30 min, disabled without a day). Tapping outside clears without saving.
-  Typed text is also parsed in Hebrew (`js/parse.js`) to guess type/day/time.
-- Removed on her request: routines (שגרות), all section titles, the settings screen.
+- Week view like Google Calendar's week (Sunday left), short rows and small text, in a short
+  window (~38% of the screen) that scrolls through the whole day (00–24) and opens an hour before now.
+  Blocks show no time and no emoji. Swipe or ‹ › to change week; header shows only the week range and "להשבוע".
+- The calendar is her Google Calendar, both ways (`js/gcal.js`, `js/events.js`): it shows every
+  visible Google calendar, and adding, editing or deleting in the app does it in Google (new
+  events go to her main calendar). Until Google is connected (or offline) new events wait in
+  `state.events` on the phone and are sent on the next connect. Read-only calendars can't be edited.
+- Tapping an empty slot or a day opens the event window (`js/eventEditor.js`): name, day,
+  times or "כל היום", and a color.
+- Colors are Google's 11 event colors (`js/colors.js`), so they match in both places.
+  `COLOR_MEANING` holds what each color means for her (still to decide together).
+- Under the calendar: lists (errands, sport, social, fixed, solo, markers, someday, ideas, buy),
+  each with its own add row. Lists are only lists: they never go on the calendar. "✓" ticks off
+  ("קניתי ✓" for buy). Which lists she needs is still to decide together.
+- Removed on her request: the bottom add bar, the "✨ פנוי" free-time suggestion, the weekly
+  planning banner, "+ ליומן", routines (שגרות), the settings screen.
 - Backup is automatic: local snapshots (7 days) plus a Drive appDataFolder copy once Google is connected.
-- Past unfinished tasks quietly return to the lists; past appointments just end.
 
 ## Data
-Stored only in the browser's localStorage (`calm-week-v1`). Starter examples come from `js/seed.js`.
+Stored only in the browser's localStorage (`calm-week-v1`): `tasks` (the lists) and `events`
+(calendar events not yet in Google). Starter examples come from `js/seed.js`.
 
 ## Not done yet
 Google Calendar: needs a Google Cloud OAuth client ID (type "Web application", authorized
 origin `https://zwickelr.github.io`) made with her **personal** Gmail, put in
-`GOOGLE_CLIENT_ID` in `js/config.js`. The app then reads all her calendars and writes tasks to
-a calendar named "שלי". Walk her through it step by step when she asks.
+`GOOGLE_CLIENT_ID` in `js/config.js`. Walk her through it step by step when she asks.
 
 ## Checks
 `node tests/parse.test.mjs` runs the quick-add parser tests.

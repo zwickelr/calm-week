@@ -1,16 +1,15 @@
-import { GOOGLE_CLIENT_ID, MINE_CALENDAR } from './config.js';
-import { getState, taskById, update } from './store.js';
-import { TYPES } from './types.js';
-import { addDays, addMinutes, toStr } from './dates.js';
+import { GOOGLE_CLIENT_ID } from './config.js';
+import { addDays, addMinutes, daysBetween, toStr } from './dates.js';
 import { hm } from './util.js';
+import { colorHex } from './colors.js';
 
-// Google Calendar straight from the browser: reads every calendar, writes tasks into "שלי".
+// Google Calendar straight from the browser, both ways: reads every calendar she sees in
+// Google, and adds, edits and deletes events there. New events go to her main calendar.
 // Calendar, plus a hidden app-only folder in Drive for the automatic backup.
 const SCOPE = 'https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com/calendar/v3';
 const TOKEN_KEY = 'calm-week-gtoken';
 const EVER_KEY = 'calm-week-gconnected';
-const MINE_KEY = 'calm-week-gmine';
 const CACHE_KEY = 'calm-week-gevents';
 
 let token = null;
@@ -56,7 +55,7 @@ export function connect() {
 export function disconnect() {
   if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token.v);
   token = null;
-  [TOKEN_KEY, EVER_KEY, MINE_KEY].forEach((k) => localStorage.removeItem(k));
+  [TOKEN_KEY, EVER_KEY].forEach((k) => localStorage.removeItem(k));
 }
 
 // Authorized fetch for other Google APIs (the Drive backup).
@@ -85,113 +84,67 @@ async function api(path, { method = 'GET', body, query } = {}) {
 }
 
 const enc = encodeURIComponent;
-
-async function mineCalendar() {
-  const cached = localStorage.getItem(MINE_KEY);
-  if (cached) return cached;
-  const list = await api('/users/me/calendarList', { query: { minAccessRole: 'owner' } });
-  let cal = list.items.find((c) => c.summary === MINE_CALENDAR);
-  if (!cal) cal = await api('/calendars', { method: 'POST', body: { summary: MINE_CALENDAR, timeZone: tz() } });
-  localStorage.setItem(MINE_KEY, cal.id);
-  return cal.id;
-}
-
 const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-function eventBody(t) {
-  const summary = `${TYPES[t.type]?.emoji ?? ''} ${t.title}`.trim();
-  const description = t.notes || '';
-  if (t.time) {
+// fields: { title, date, time, end, span, colorId }. No time = all day (span days long).
+function when(f) {
+  if (f.time) {
+    const endDay = f.end && f.end > f.time ? f.date : addDays(f.date, 1);
     return {
-      summary,
-      description,
-      start: { dateTime: `${t.date}T${t.time}:00`, timeZone: tz() },
-      end: { dateTime: addMinutes(t.date, t.time, t.duration || 60), timeZone: tz() },
+      start: { dateTime: `${f.date}T${f.time}:00`, timeZone: tz() },
+      end: { dateTime: f.end ? `${endDay}T${f.end}:00` : addMinutes(f.date, f.time, 60), timeZone: tz() },
     };
   }
-  return { summary, description, start: { date: t.date }, end: { date: addDays(t.date, 1) }, transparency: 'transparent' };
+  return { start: { date: f.date }, end: { date: addDays(f.date, f.span || 1) } };
 }
 
-const setEventId = (id, gEventId) =>
-  update((s) => {
-    const t = s.tasks.find((x) => x.id === id);
-    if (t) t.gEventId = gEventId;
-  });
-
-export async function syncTask(id) {
-  if (!isConnected()) return;
-  const t = taskById(id);
-  if (!t) return;
-  const cal = await mineCalendar();
-  if (!t.date) {
-    if (t.gEventId) {
-      await deleteEvent(t.gEventId);
-      setEventId(id, null);
-    }
-    return;
-  }
-  if (t.gEventId) {
-    try {
-      await api(`/calendars/${enc(cal)}/events/${t.gEventId}`, { method: 'PATCH', body: eventBody(t) });
-      return;
-    } catch (e) {
-      if (e.status !== 404 && e.status !== 410) throw e;
-    }
-  }
-  const ev = await api(`/calendars/${enc(cal)}/events`, { method: 'POST', body: eventBody(t) });
-  setEventId(id, ev.id);
+// A PATCH merges, so it clears what it doesn't set (switching between all-day and timed).
+function eventBody(f, { patch = false } = {}) {
+  const { start, end } = when(f);
+  if (patch) for (const x of [start, end]) for (const k of ['date', 'dateTime', 'timeZone']) x[k] ??= null;
+  const b = { summary: f.title, start, end };
+  if (f.colorId) b.colorId = String(f.colorId);
+  else if (patch) b.colorId = null;
+  return b;
 }
 
-export async function deleteEvent(eventId) {
-  if (!isConnected()) return;
-  const cal = await mineCalendar();
+export const createEvent = (f) => api('/calendars/primary/events', { method: 'POST', body: eventBody(f) });
+
+export const patchEvent = (calId, eventId, f) =>
+  api(`/calendars/${enc(calId)}/events/${enc(eventId)}`, { method: 'PATCH', body: eventBody(f, { patch: true }) });
+
+export async function deleteEvent(calId, eventId) {
   try {
-    await api(`/calendars/${enc(cal)}/events/${eventId}`, { method: 'DELETE' });
+    await api(`/calendars/${enc(calId)}/events/${enc(eventId)}`, { method: 'DELETE' });
   } catch (e) {
     if (e.status !== 404 && e.status !== 410) throw e;
   }
 }
 
-// After connecting: push every upcoming scheduled task that isn't in Google yet.
-export async function syncAll(today) {
-  for (const t of getState().tasks) if (t.date && t.date >= today && !t.done && !t.gEventId) await syncTask(t.id);
-}
-
-export async function addWeeklyReminder() {
-  const cal = await mineCalendar();
-  const d = new Date();
-  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
-  const date = toStr(d);
-  await api(`/calendars/${enc(cal)}/events`, {
-    method: 'POST',
-    body: {
-      summary: '☀️ 5 דקות לתכנן שבוע נעים',
-      description: location.href.split('#')[0],
-      start: { dateTime: `${date}T09:00:00`, timeZone: tz() },
-      end: { dateTime: `${date}T09:10:00`, timeZone: tz() },
-      recurrence: ['RRULE:FREQ=WEEKLY;BYDAY=SU'],
-      reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] },
-    },
-  });
-}
-
 function mapEvents(e, cal, start, end) {
-  const title = e.summary || '(בלי שם)';
-  const color = cal.backgroundColor;
+  const base = {
+    key: `${cal.id}|${e.id}`,
+    gId: e.id,
+    calId: cal.id,
+    editable: cal.accessRole === 'owner' || cal.accessRole === 'writer',
+    title: e.summary || '(בלי שם)',
+    colorId: e.colorId ?? null,
+    color: colorHex(e.colorId, cal.backgroundColor),
+  };
   if (e.start.date) {
     const out = [];
+    const span = daysBetween(e.start.date, e.end.date);
     for (let d = e.start.date; d < e.end.date; d = addDays(d, 1)) {
-      if (d >= start && d < end) out.push({ id: e.id, title, date: d, time: null, color });
+      if (d >= start && d < end) out.push({ ...base, date: d, startDate: e.start.date, span, time: null, end: null });
     }
     return out;
   }
   const s = new Date(e.start.dateTime);
-  return [{ id: e.id, title, date: toStr(s), time: hm(s), end: hm(new Date(e.end.dateTime)), color }];
+  return [{ ...base, date: toStr(s), time: hm(s), end: hm(new Date(e.end.dateTime)) }];
 }
 
-// Everything on the calendars in [start, end), minus the events that are our own tasks.
+// Everything on her visible calendars in [start, end).
 export async function listRange(start, end) {
-  const own = new Set(getState().tasks.map((t) => t.gEventId).filter(Boolean));
   const cals = (await api('/users/me/calendarList')).items.filter((c) => c.selected !== false && !c.hidden);
   const timeMin = new Date(`${start}T00:00:00`).toISOString();
   const timeMax = new Date(`${end}T00:00:00`).toISOString();
@@ -200,7 +153,7 @@ export async function listRange(start, end) {
       api(`/calendars/${enc(c.id)}/events`, {
         query: { timeMin, timeMax, singleEvents: 'true', orderBy: 'startTime', maxResults: '250' },
       })
-        .then((r) => r.items.filter((e) => e.status !== 'cancelled' && !own.has(e.id)).flatMap((e) => mapEvents(e, c, start, end)))
+        .then((r) => r.items.filter((e) => e.status !== 'cancelled').flatMap((e) => mapEvents(e, c, start, end)))
         .catch(() => []),
     ),
   );

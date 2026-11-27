@@ -12,9 +12,3 @@ export const TYPES = {
 };
 
 export const TYPE_ORDER = Object.keys(TYPES);
-
-// Types tied to a moment: once their day passes they are simply over.
-export const MOMENT_TYPES = new Set(['errand', 'fixed', 'marker']);
-
-// What the free-time suggestions draw from.
-export const SUGGEST_TYPES = ['social', 'solo', 'sport', 'someday'];

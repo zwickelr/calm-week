@@ -1,6 +1,5 @@
 import { seed } from './seed.js';
-import { todayStr } from './dates.js';
-import { MOMENT_TYPES } from './types.js';
+import { addMinutes } from './dates.js';
 
 const KEY = 'calm-week-v1';
 let state;
@@ -14,7 +13,8 @@ export function load() {
   }
   if (!state) state = { ...seed(), seeded: true, savedAt: 0 };
   state.prefs ??= {};
-  rollover(todayStr());
+  state.events ??= [];
+  moveDatedTasks();
   save();
   return state;
 }
@@ -28,7 +28,7 @@ export function update(fn) {
 }
 
 export function replaceAll(next) {
-  state = { tasks: [], ...next, prefs: next.prefs ?? {} };
+  state = { tasks: [], events: [], ...next, prefs: next.prefs ?? {} };
   save();
   subs.forEach((s) => s(state));
 }
@@ -53,21 +53,21 @@ function save(changed = false) {
   }
 }
 
-// No guilt: unfinished tasks from past days go quietly back to the drawer,
-// and moments that already passed (appointments, fixed events, markers) just end.
-function rollover(today) {
+// Lists are only lists now: anything that still had a day becomes a calendar event
+// (sent to Google on the next connect) and leaves the lists.
+function moveDatedTasks() {
   for (const t of state.tasks) {
-    if (t.done || !t.date || t.date >= today) continue;
-    if (MOMENT_TYPES.has(t.type)) {
-      t.done = true;
-      t.doneAt = Date.now();
-    } else {
-      t.date = null;
-      t.time = null;
-      t.gEventId = null;
+    if (!t.date) continue;
+    if (!t.done && !t.gEventId) {
+      const end = t.time ? addMinutes(t.date, t.time, t.duration || 60).slice(11, 16) : null;
+      state.events.push({ id: t.id, title: t.title, date: t.date, time: t.time || null, end, span: 1, colorId: null });
     }
+    t.done = t.done || !!t.gEventId;
   }
-  const dismissed = state.prefs.dismissed ?? {};
-  for (const key of Object.keys(dismissed)) if (key.slice(0, 10) < today) delete dismissed[key];
-  state.prefs.dismissed = dismissed;
+  state.tasks = state.tasks.filter((t) => !t.date || t.done);
+  for (const t of state.tasks) {
+    t.date = null;
+    t.time = null;
+    delete t.gEventId;
+  }
 }
