@@ -28,7 +28,9 @@ No general "+" anywhere: things are added where they belong.
 - רשימות (`sections.js` ListsView): title, then a card per list, no counts and no subtitles:
   כיף לעשות (fun to-dos, lime), סידורים (not-fun to-dos, lilac), סופר (groceries, white),
   כיף לקנות (fun things to buy, soft turquoise; she disliked the peach), then her own lists (`state.lists`, "+ רשימה חדשה" at the
-  bottom; a custom list has a trash button). Each list has an add row; the round ✓ shows only
+  bottom; a custom list has a trash button). Tapping a list's title cycles its color through
+  `LIST_COLORS` (hex colors she is trying out, then the brand cards). A 'בדיקת צבע' list was added
+  once (prefs.colorTestAdded) to compare #FFAD99, #FFB5A7, #FFD670, #FFE082; it shows the hex code. Each list has an add row; the round ✓ shows only
   once something is typed. Ticking hides the item (toast with ביטול); there is no "done" section.
   Slide a row right to reveal a trash button (`SwipeRow` in `ui.js`). To-dos open a details window
   (due date, priority, steps, notes, "להפוך לאירוע ביומן" which marks the task done); shopping

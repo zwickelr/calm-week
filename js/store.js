@@ -17,7 +17,7 @@ export function load() {
   } catch {
     state = null;
   }
-  state = state ? migrate(state) : { ...seed(), v: 2, seeded: true, savedAt: 0 };
+  state = migrate(state ?? { ...seed(), v: 2, seeded: true, savedAt: 0 });
   save();
   return state;
 }
@@ -100,6 +100,11 @@ export function migrate(s) {
   // The lists, including her own. Every task or shopping item belongs to one of them.
   s.lists ??= DEFAULT_LISTS.map((l) => ({ ...l }));
   for (const l of s.lists) if (l.card === 'peach') l.card = 'teal'; // she didn't like the orange
+  // A list for trying out new colors (she asked for it once; she can delete it).
+  if (!s.prefs.colorTestAdded) {
+    s.lists.push({ key: 'color-test', kind: 'task', label: 'בדיקת צבע', card: '#FFAD99', custom: true, showColor: true });
+    s.prefs.colorTestAdded = true;
+  }
   const keys = new Set(s.lists.map((l) => l.key));
   for (const t of s.items) {
     if (t.kind === 'shop' && !keys.has(t.list)) t.list = t.list === 'groceries' ? 'groceries' : 'buy';

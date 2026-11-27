@@ -193,6 +193,20 @@ p {
   box-shadow: none;
 }
 
+.card.tint {
+  background: var(--card-bg);
+  color: var(--on-card);
+  box-shadow: none;
+}
+
+.pill.hex {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.6);
+  color: #161616;
+}
+
 .card.new-list {
   background: transparent;
   box-shadow: none;

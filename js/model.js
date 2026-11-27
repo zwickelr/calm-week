@@ -56,6 +56,10 @@ export const DEFAULT_LISTS = [
   { key: 'groceries', kind: 'shop', label: 'סופר', card: 'white', placeholder: 'חלב, לחם…' },
   { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: 'teal', placeholder: 'אגרטל, חומרי יצירה…' },
 ];
+// Colors a list can take; tapping a list's title moves to the next one. Named ones are the
+// brand cards, hex ones are colors she is trying out.
+export const LIST_COLORS = ['#FFAD99', '#FFB5A7', '#FFD670', '#FFE082', 'lime', 'lilac', 'teal', 'white'];
+
 export const SHOP_LISTS = { groceries: 'סופר', buy: 'כיף לקנות' };
 
 export const IDEA_STATUS = {

@@ -3,6 +3,7 @@ import { update, getState, itemById, eventById, newItem } from './store.js';
 export { update };
 import { uid } from './util.js';
 import { toast } from './sheet.js';
+import { LIST_COLORS } from './model.js';
 
 // ---- Items: tasks, shopping, ideas, dreams ----
 
@@ -25,6 +26,14 @@ export function tick(id) {
 export function addList(label) {
   const key = uid();
   update((s) => s.lists.push({ key, kind: 'task', label, card: 'white', custom: true }));
+}
+
+export function nextListColor(key) {
+  update((s) => {
+    const l = s.lists.find((x) => x.key === key);
+    const i = LIST_COLORS.indexOf(l.card);
+    l.card = LIST_COLORS[(i + 1) % LIST_COLORS.length];
+  });
 }
 
 export function removeList(key) {

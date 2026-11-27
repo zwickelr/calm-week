@@ -3,7 +3,7 @@ import { getState } from './store.js';
 import { priorityRank } from './model.js';
 import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
 import { icon } from './icons.js';
-import { addItem, tick, removeItem, addList, removeList } from './actions.js';
+import { addItem, tick, removeItem, addList, removeList, nextListColor } from './actions.js';
 import { openItem } from './editors.js';
 
 const items = (kind) => getState().items.filter((t) => t.kind === kind);
@@ -29,10 +29,17 @@ export function ListsView() {
     PageHead('רשימות', null),
     lists.map((l) => {
       const list = items.filter((t) => t.list === l.key && t.kind === l.kind && !t.done).sort(byPriority);
+      const hex = l.card.startsWith('#');
       return h(
         'section',
-        { class: `card ${l.card}` },
-        h('div', { class: 'card-head' }, h('h2', { class: 'card-title', dir: 'auto' }, l.label), l.custom && RoundBtn('trash', `למחוק את הרשימה ${l.label}`, () => removeList(l.key), 'ghost small')),
+        { class: `card ${hex ? 'tint' : l.card}`, style: hex ? { '--card-bg': l.card } : {} },
+        h(
+          'div',
+          { class: 'card-head' },
+          // Tapping the title tries the next color.
+          h('h2', {}, h('button', { class: 'card-title', dir: 'auto', 'aria-label': `${l.label}: לגעת כדי להחליף צבע`, onclick: () => nextListColor(l.key) }, l.label, l.showColor && h('span', { class: 'pill hex', dir: 'ltr' }, l.card))),
+          l.custom && RoundBtn('trash', `למחוק את הרשימה ${l.label}`, () => removeList(l.key), 'ghost small'),
+        ),
         list.length > 0 && h('div', { class: 'list' }, list.map(ItemRow)),
         AddRow(l.placeholder || 'להוסיף…', (title) => addItem({ kind: l.kind, title, list: l.key }), `add-${l.key}`),
       );
