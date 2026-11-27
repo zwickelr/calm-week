@@ -54,7 +54,7 @@ export const DEFAULT_LISTS = [
   { key: 'fun', kind: 'task', label: 'כיף לעשות', card: 'lime', placeholder: 'סדנה, טיול, לפגוש חברה…' },
   { key: 'chores', kind: 'task', label: 'סידורים', card: 'lilac', placeholder: 'לקבוע תור, להתקשר, לחדש…' },
   { key: 'groceries', kind: 'shop', label: 'סופר', card: 'white', placeholder: 'חלב, לחם…' },
-  { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: 'teal', placeholder: 'אגרטל, חומרי יצירה…' },
+  { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: '#FFAD99', showColor: true, placeholder: 'אגרטל, חומרי יצירה…' },
 ];
 // Colors a list can take; tapping a list's title moves to the next one. Named ones are the
 // brand cards, hex ones are colors she is trying out.
