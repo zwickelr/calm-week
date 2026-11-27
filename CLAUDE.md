@@ -30,8 +30,9 @@ No general "+" anywhere: things are added where they belong.
   כיף לקנות (fun things to buy, #9EF3F5), then her own lists (`state.lists`, "+ רשימה חדשה" at the
   bottom; a custom list has a trash button). A list's `card` is a brand name or a hex color.
   After testing colors (and a color picker she then removed), כיף לקנות is #9EF3F5. Each list has an add row; the round ✓ shows only
-  once something is typed (placeholders align right). Ticking fills the circle with ✓, pops brand-color
-  confetti (`confetti.js`), then hides the item (toast with ביטול); there is no "done" section.
+  once something is typed (placeholders align right). Ticking fills the circle with ✓, then happy brand-color
+  confetti (`confetti.js`: a pop from the circle plus a slow ~4s flutter of paper, stars and dots
+  over the whole screen), then hides the item quietly (no toast; she removed it); there is no "done" section.
   Slide a row right to reveal a trash button (`SwipeRow` in `ui.js`). To-dos open a details window
   (due date, priority, steps, notes, "להפוך לאירוע ביומן" which marks the task done); shopping
   items open nothing.

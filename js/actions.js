@@ -17,7 +17,7 @@ export function editItem(id, patch) {
   update((s) => Object.assign(s.items.find((t) => t.id === id), patch));
 }
 
-// Ticking: the circle shows ✓, confetti pops from it, then the item leaves the list (with undo).
+// Ticking: the circle shows ✓, confetti pops from it, then the item leaves the list.
 export function tick(id, btn) {
   if (btn) {
     btn.classList.add('on');
@@ -25,10 +25,8 @@ export function tick(id, btn) {
     const r = btn.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top + r.height / 2);
   }
-  setTimeout(() => {
-    setDone(id, true);
-    toast('סומן ✓', { action: 'ביטול', onAction: () => setDone(id, false) });
-  }, btn ? 650 : 0);
+  // No message afterwards (she asked to remove it).
+  setTimeout(() => setDone(id, true), btn ? 650 : 0);
 }
 
 export function addList(label) {
