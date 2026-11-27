@@ -1,6 +1,6 @@
-# calm-week — notes for Claude
+# Rotemly (repo: calm-week) — notes for Claude
 
-A personal task manager for one person (the owner). Live at https://zwickelr.github.io/calm-week/,
+A personal task manager for one person (the owner), named "Rotemly". Live at https://zwickelr.github.io/calm-week/,
 used as a home-screen web app on her iPhone. She is not a developer: explain simply, make the
 changes yourself, and say in short what you plan before changing things. She writes in Hebrew
 and English; reply in the language she uses.
