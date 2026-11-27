@@ -31,14 +31,23 @@ const EYES = {
 // The lids are the eye shapes themselves, painted in skin and folded open/closed.
 const NEAR_LID = ART.find(([, , d]) => d.startsWith('M1368.82 302.473'))[2];
 const FAR_LID = ART.find(([, , d]) => d.startsWith('M1812.19 514.302c-1.35'))[2];
+// The white area inside the tail's curl, between tail and legs: cut out so the page shows through.
+const HOLE = 'M1181.78 1135.66';
 
 let uidN = 0;
 
 function drawing() {
-  const edge = `cham-edge-${++uidN}`;
+  const n = ++uidN;
+  const edge = `cham-edge-${n}`;
+  const cut = `cham-cut-${n}`;
+  let hole = null;
   const kids = [];
   let group = null;
   for (const [role, part, d] of ART) {
+    if (d.startsWith(HOLE)) {
+      hole = d;
+      continue;
+    }
     const path = s('path', { d, class: `c-${role}` });
     if (part) {
       if (!group || group.dataset.part !== part) {
@@ -69,8 +78,10 @@ function drawing() {
         s('feComposite', { in2: 'grow', operator: 'in', result: 'edge' }),
         s('feMerge', {}, s('feMergeNode', { in: 'edge' }), s('feMergeNode', { in: 'SourceGraphic' })),
       ),
+      s('mask', { id: cut, maskUnits: 'userSpaceOnUse', x: -70, y: -70, width: 2188, height: 2188 }, s('rect', { x: -70, y: -70, width: 2188, height: 2188, fill: '#fff' }), s('path', { d: hole, fill: '#000' })),
     ),
-    s('g', { filter: `url(#${edge})` }, s('g', { class: 'cham-body' }, kids)),
+    // The cut is applied after the sticker edge, so no white rim is left inside the curl.
+    s('g', { mask: `url(#${cut})` }, s('g', { filter: `url(#${edge})` }, s('g', { class: 'cham-body' }, kids))),
   );
 }
 

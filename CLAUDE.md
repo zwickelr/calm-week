@@ -69,7 +69,8 @@ lilac, peach, pink. She is alive: pupils glance around on their own and follow a
 screen, she blinks and breathes (`Chameleon({ size, color, live: true })`). For now she's a small
 overlay in the bottom corner; each tab gives her a color (lists green, calendar lilac, ideas pink)
 and a tap switches to the next. To change the drawing, edit the original SVG and regenerate
-`mascot-art.js` (the colors in the original map to roles; its white background square is dropped).
+`mascot-art.js` (the colors in the original map to roles; its white background square is dropped, and the white
+fill inside the tail curl is cut out with a mask so the page shows through).
 
 ## Still to decide with her
 Whether reminders matter enough to add a push service; any tweaks to categories and lists.
