@@ -50,7 +50,10 @@ function render() {
     calendar: () => CalendarView({ today, cal: ui.cal, setCal: (p) => set({ cal: { ...ui.cal, ...p } }) }),
     ideas: () => IdeasView({ ui, set }),
   }[ui.tab]();
-  document.getElementById('app').replaceChildren(page);
+  const app = document.getElementById('app');
+  app.replaceChildren(page);
+  // The calendar fills the screen to the bottom, so the page itself doesn't scroll there.
+  app.classList.toggle('fill', ui.tab === 'calendar' && ui.cal.mode !== 'month');
   document.getElementById('dock').replaceChildren(
     h(
       'nav',

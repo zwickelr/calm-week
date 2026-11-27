@@ -10,6 +10,7 @@
   --lilac: #bcadf4;
   --lilac-soft: #d6cdf8;
   --peach: #f3dcc0;
+  --teal-soft: #c3efe8;
   --red: #f04b3f;
   --on-card: #161616;
   --dock: rgba(48, 48, 48, 0.72);
@@ -185,9 +186,9 @@ p {
   box-shadow: none;
 }
 
-.card.peach {
-  --card-bg: var(--peach);
-  background: var(--peach);
+.card.teal {
+  --card-bg: var(--teal-soft);
+  background: var(--teal-soft);
   color: var(--on-card);
   box-shadow: none;
 }
@@ -841,10 +842,27 @@ p {
 }
 
 .cal-scroll {
-  height: 48dvh;
-  min-height: 240px;
+  height: 60dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Room at the end of the day, so 23:00 can scroll up above the floating tabs. */
+.cal-scroll .cal-body {
+  margin-bottom: 96px;
+}
+
+/* Calendar tab: the card runs off the bottom of the screen; the page doesn't scroll. */
+#app.fill {
+  padding-bottom: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#app.fill .cal {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-bottom: 0;
 }
 
 .cal-body {
@@ -1018,8 +1036,8 @@ p {
   gap: 2px;
   padding: 6px;
   border-radius: 999px;
-  background: var(--lilac);
-  box-shadow: 0 10px 24px rgba(20, 20, 20, 0.14);
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(20, 20, 20, 0.12);
 }
 
 .tab {
@@ -1028,12 +1046,13 @@ p {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #161616;
-  opacity: 0.75;
+  color: var(--ink);
+  opacity: 0.55;
 }
 
 .tab.on {
   background: var(--lime);
+  color: #161616;
   opacity: 1;
 }
 

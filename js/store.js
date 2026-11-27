@@ -99,6 +99,7 @@ export function migrate(s) {
   s.items = s.items.map(newItem);
   // The lists, including her own. Every task or shopping item belongs to one of them.
   s.lists ??= DEFAULT_LISTS.map((l) => ({ ...l }));
+  for (const l of s.lists) if (l.card === 'peach') l.card = 'teal'; // she didn't like the orange
   const keys = new Set(s.lists.map((l) => l.key));
   for (const t of s.items) {
     if (t.kind === 'shop' && !keys.has(t.list)) t.list = t.list === 'groceries' ? 'groceries' : 'buy';

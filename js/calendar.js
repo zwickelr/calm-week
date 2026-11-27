@@ -58,9 +58,17 @@ export function CalendarView({ today, cal, setCal }) {
   return el;
 }
 
+// The hours window reaches the bottom of the screen; the floating tabs sit over its end.
+export function fitCalendar() {
+  const s = document.querySelector('.cal-scroll');
+  if (s) s.style.height = `${Math.max(240, window.innerHeight - s.getBoundingClientRect().top - window.scrollY)}px`;
+}
+window.addEventListener('resize', fitCalendar);
+
 export function restoreScroll() {
   const s = document.querySelector('.cal-scroll');
   if (!s) return;
+  fitCalendar();
   if (scrollTop == null) scrollTop = Math.max(0, (Number(nowHM().slice(0, 2)) - 1) * HOUR_PX);
   s.scrollTop = scrollTop;
 }
