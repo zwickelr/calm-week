@@ -6,6 +6,7 @@ import { TodayView, TasksView, ShopView, IdeasView } from './sections.js';
 import { openNew } from './editors.js';
 import { icon } from './icons.js';
 import { startAutoBackup } from './backup.js';
+import { mountMascot, mascotFollow } from './mascot.js';
 
 // Five sections, a floating tab bar, and a round "+" for quick capture.
 const TABS = [
@@ -17,6 +18,8 @@ const TABS = [
 ];
 // What "+" adds by default on each tab.
 const ADD_KIND = { today: 'task', calendar: 'event', tasks: 'task', shop: 'shop', ideas: 'idea' };
+// The chameleon takes on a color per tab.
+const TAB_SKIN = { today: 'teal', calendar: 'lilac', tasks: 'lime', shop: 'peach', ideas: 'pink' };
 
 const UI_KEY = 'rotemly-ui';
 const ui = { tab: 'today', day: todayStr(), cal: { mode: 'week', anchor: todayStr(), filter: null }, taskFilter: 'open', ideasTab: 'idea' };
@@ -38,6 +41,7 @@ function set(patch) {
 }
 
 const go = (tab) => {
+  mascotFollow(TAB_SKIN[tab]);
   set({ tab });
   window.scrollTo(0, 0);
 };
@@ -79,6 +83,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 load();
+mountMascot(document.getElementById('mascot'));
+mascotFollow(TAB_SKIN[ui.tab]);
 subscribe(render);
 startAutoBackup();
 render();

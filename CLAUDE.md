@@ -48,6 +48,13 @@ localStorage `calm-week-v1`, `{ v: 2, items, events, prefs }` (shapes documented
 `migrate()` upgrades older data (v1 `tasks` with old list types) without losing anything.
 Starter examples in `js/seed.js`. Local snapshots of the last 7 days in `calm-week-snapshots`.
 
+## The chameleon
+An original, cute turquoise chameleon (`js/mascot.js`), drawn as one inline SVG whose colors
+come from CSS variables, so it can change color (teal, lime, lilac, peach, pink) with a fade.
+`Chameleon({ size, color })` makes one anywhere. For now it's a small overlay above the "+":
+it takes each tab's color, and a tap switches it to the next color. She'll pick more places later.
+Not a copy of her reference pictures (a green app icon and a wizard chameleon); no wizard hat.
+
 ## Still to decide with her
 Whether reminders matter enough to add a push service; any tweaks to categories and lists.
 
