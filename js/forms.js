@@ -2,7 +2,7 @@ import { h, fill } from './dom.js';
 import { Segmented, Check } from './ui.js';
 import { icon } from './icons.js';
 import { uid, pad } from './util.js';
-import { PRIORITIES, PRIORITY_ORDER, SHOP_LISTS, SHOP_ORDER, IDEA_STATUS, TASK_TAGS, CATEGORIES, CATEGORY_ORDER, REPEATS, textOn } from './model.js';
+import { PRIORITIES, PRIORITY_ORDER, SHOP_LISTS, IDEA_STATUS, TASK_TAGS, CATEGORIES, CATEGORY_ORDER, REPEATS, textOn } from './model.js';
 import { hebrewLabel } from './dates.js';
 
 // The fields for each kind. Each form edits a draft in place and repaints itself;
@@ -97,26 +97,27 @@ function fieldsFor(d, paint) {
     ];
   }
   if (d.kind === 'shop') {
+    // Groceries just need a name and how many; other purchases can be urgent or needed by a date.
     return [
       Label('רשימה'),
-      Segmented(SHOP_ORDER.map((k) => [k, SHOP_LISTS[k].label]), d.list, (v) => {
+      Segmented(Object.entries(SHOP_LISTS), d.list, (v) => {
         d.list = v;
         paint();
       }),
-      h(
-        'div',
-        { class: 'two' },
-        h('div', {}, Label('כמות'), h('input', { class: 'field pill-field', id: 'f-qty', value: d.qty || '', placeholder: 'למשל 2', 'aria-label': 'כמות', oninput: (e) => (d.qty = e.target.value) })),
-        h('div', {}, Label('צריך עד'), DateField('f-due', d.due, 'צריך עד', (v) => {
+      Label('כמות'),
+      h('input', { class: 'field pill-field', id: 'f-qty', value: d.qty || '', placeholder: 'למשל 2', 'aria-label': 'כמות', oninput: (e) => (d.qty = e.target.value) }),
+      d.list === 'buy' && [
+        Label('עדיפות'),
+        Segmented(priorityOptions(), d.priority, (v) => {
+          d.priority = v;
+          paint();
+        }, { allowNone: true }),
+        Label('צריך עד'),
+        DateField('f-due', d.due, 'צריך עד', (v) => {
           d.due = v;
           paint();
-        })),
-      ),
-      Label('עדיפות'),
-      Segmented(priorityOptions(), d.priority, (v) => {
-        d.priority = v;
-        paint();
-      }, { allowNone: true }),
+        }),
+      ],
       Notes(d),
     ];
   }
@@ -194,6 +195,7 @@ function Subtasks(d, paint) {
 }
 
 // ---- Calendar event ----
+// Day and times on top, then the category, then "all day" and "repeats" together, then notes.
 export function EventForm(d) {
   const box = h('div', { class: 'form' });
   const paint = () =>
@@ -201,38 +203,27 @@ export function EventForm(d) {
       box,
       h(
         'div',
-        { class: 'date-row' },
+        { class: 'when-row' },
         h('input', { type: 'date', class: 'field pill-field', id: 'f-date', value: d.date, 'aria-label': 'יום', onchange: (e) => {
           if (e.target.value) {
             d.date = e.target.value;
             paint();
           }
         } }),
-        h('button', { class: `chip${d.time ? '' : ' on'}`, onclick: () => {
-          if (d.time) {
-            d.time = null;
-            d.end = null;
-          } else {
-            d.time = '09:00';
-            d.end = '10:00';
-          }
-          paint();
-        } }, 'כל היום'),
       ),
       d.time &&
         h(
           'div',
-          { class: 'date-row', dir: 'ltr' },
-          h('input', { type: 'time', class: 'field pill-field', id: 'f-start', value: d.time, 'aria-label': 'משעה', onchange: (e) => {
+          { class: 'when-row' },
+          h('label', { class: 'time-pair' }, h('span', { class: 'time-label' }, 'מ־'), h('input', { type: 'time', class: 'field pill-field time', id: 'f-start', value: d.time, onchange: (e) => {
             const v = e.target.value;
             if (!v) return;
             const len = d.end ? Math.max(toMin(d.end) - toMin(d.time), 30) : 60;
             d.time = v;
             if (!d.end || toMin(d.end) <= toMin(v)) d.end = fromMin(toMin(v) + len);
             paint();
-          } }),
-          h('span', { class: 'soft' }, '–'),
-          h('input', { type: 'time', class: 'field pill-field', id: 'f-end', value: d.end || '', 'aria-label': 'עד', onchange: (e) => (d.end = e.target.value || null) }),
+          } })),
+          h('label', { class: 'time-pair' }, h('span', { class: 'time-label' }, 'עד'), h('input', { type: 'time', class: 'field pill-field time', id: 'f-end', value: d.end || '', onchange: (e) => (d.end = e.target.value || null) })),
         ),
       Label('קטגוריה'),
       h(
@@ -254,14 +245,31 @@ export function EventForm(d) {
           ),
         ),
       ),
-      Label('חוזר'),
       h(
-        'select',
-        { class: 'field pill-field', id: 'f-repeat', 'aria-label': 'חוזר', onchange: (e) => {
-          d.repeat = e.target.value;
+        'div',
+        { class: 'when-row bottom' },
+        h('button', { class: `chip${d.time ? '' : ' on'}`, 'aria-pressed': String(!d.time), onclick: () => {
+          if (d.time) {
+            d.time = null;
+            d.end = null;
+          } else {
+            d.time = '09:00';
+            d.end = '10:00';
+          }
           paint();
-        } },
-        Object.entries(REPEATS).map(([k, label]) => h('option', { value: k, selected: d.repeat === k }, label)),
+        } }, 'כל היום'),
+        h(
+          'label',
+          { class: 'select-pill' },
+          h(
+            'select',
+            { id: 'f-repeat', 'aria-label': 'חוזר', onchange: (e) => {
+              d.repeat = e.target.value;
+              paint();
+            } },
+            Object.entries(REPEATS).map(([k, label]) => h('option', { value: k, selected: d.repeat === k }, label)),
+          ),
+        ),
       ),
       d.repeat === 'hebrew' && h('p', { class: 'hint' }, `כל שנה ב-${hebrewLabel(d.date)}`),
       Notes(d),

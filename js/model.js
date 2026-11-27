@@ -2,25 +2,23 @@
 // separate kinds; an item can move between kinds in place, so nothing is ever duplicated.
 
 export const KINDS = {
-  task: { label: 'משימה', plural: 'משימות' },
-  event: { label: 'אירוע ביומן', plural: 'יומן' },
-  shop: { label: 'קנייה', plural: 'קניות' },
-  idea: { label: 'רעיון', plural: 'רעיונות' },
-  dream: { label: 'חלום', plural: 'חלומות' },
+  task: { label: 'לעשות' },
+  shop: { label: 'קנייה' },
+  idea: { label: 'רעיון' },
+  dream: { label: 'מתישהו' },
 };
-export const KIND_ORDER = ['task', 'event', 'shop', 'idea', 'dream'];
 
 // Calendar categories: optional, each with its own flat color from the app's palette.
 export const CATEGORIES = {
-  health: { label: 'בריאות ותורים', color: '#d6c8fb' },
-  sport: { label: 'ספורט וכושר', color: '#8ef0c6' },
-  social: { label: 'חברים ומשפחה', color: '#fff35c' },
-  fun: { label: 'הופעות ובילויים', color: '#ffc6e5' },
+  health: { label: 'סידורים', color: '#d6c8fb' },
+  sport: { label: 'ספורט', color: '#8ef0c6' },
+  social: { label: 'כיף', color: '#fff35c' },
   me: { label: 'זמן לעצמי', color: '#bfe3ff' },
-  remind: { label: 'תזכורות ודדליינים', color: '#111111' },
-  annual: { label: 'ימים שנתיים', color: '#e2e2e2' },
+  remind: { label: 'תזכורות', color: '#ffc6e5' },
 };
 export const CATEGORY_ORDER = Object.keys(CATEGORIES);
+// Categories that were merged away, and where their events went.
+export const OLD_CATEGORY = { fun: 'social', annual: null };
 export const NO_CATEGORY_COLOR = '#f1ecfd';
 
 export const categoryColor = (c) => CATEGORIES[c]?.color ?? NO_CATEGORY_COLOR;
@@ -50,12 +48,13 @@ export const PRIORITIES = {
 export const PRIORITY_ORDER = ['urgent', 'soon', 'whenever'];
 export const priorityRank = (p) => (p ? PRIORITY_ORDER.indexOf(p) : 3);
 
-export const SHOP_LISTS = {
-  groceries: { label: 'סופר ומכולת', hint: 'אוכל ודברים לבית' },
-  essentials: { label: 'חשוב וסידורים', hint: 'תרופות ודברים שצריך בזמן' },
-  fun: { label: 'כיף ונחמד שיהיה', hint: 'יצירה, בית, תה' },
-};
-export const SHOP_ORDER = Object.keys(SHOP_LISTS);
+// The lists on the main tab. Groceries and "to buy" are both shopping items (kind 'shop').
+export const LISTS = [
+  { key: 'todo', kind: 'task', label: 'לעשות', hint: 'דברים שצריך לסגור, בלי שעה ביומן', placeholder: 'לקבוע תור, להתקשר, לבדוק…', card: 'lilac' },
+  { key: 'groceries', kind: 'shop', list: 'groceries', label: 'סופר', hint: 'אוכל ודברים לבית', placeholder: 'חלב, לחם…', card: 'lime' },
+  { key: 'buy', kind: 'shop', list: 'buy', label: 'לקנות', hint: 'כל מה שלא מהסופר, דחוף או סתם בא לי', placeholder: 'אגרטל, חומרי יצירה…', card: 'white' },
+];
+export const SHOP_LISTS = { groceries: 'סופר', buy: 'לקנות' };
 
 export const IDEA_STATUS = {
   captured: 'נשמר',

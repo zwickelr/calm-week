@@ -1,10 +1,9 @@
 import { h, fill } from './dom.js';
 import { openSheet, toast } from './sheet.js';
 import { itemById, eventById } from './store.js';
-import { KINDS, KIND_ORDER } from './model.js';
-import { Segmented } from './ui.js';
+import { KINDS } from './model.js';
 import { TitleField, ItemForm, EventForm } from './forms.js';
-import { addItem, editItem, setDone, removeItem, promoteToTask, saveEvent, taskToEvent, removeEvent } from './actions.js';
+import { editItem, setDone, removeItem, promoteToTask, saveEvent, taskToEvent, removeEvent } from './actions.js';
 import { todayStr } from './dates.js';
 
 const PLACEHOLDER = {
@@ -12,12 +11,8 @@ const PLACEHOLDER = {
   event: 'מה קורה?',
   shop: 'מה לקנות?',
   idea: 'מה הרעיון?',
-  dream: 'על מה את חולמת?',
+  dream: 'מה הייתי רוצה מתישהו?',
 };
-
-const blankItem = (kind, preset = {}) => ({
-  kind, title: '', notes: '', priority: null, due: null, tags: [], avoiding: false, subtasks: [], list: 'groceries', qty: '', status: 'captured', ...preset,
-});
 
 const blankEvent = (preset = {}) => {
   const time = preset.time ?? null;
@@ -28,40 +23,17 @@ const blankEvent = (preset = {}) => {
 const Actions = (...buttons) => h('div', { class: 'row actions' }, buttons);
 const Btn = (label, onclick, cls = '') => h('button', { class: `btn ${cls}`, onclick }, label);
 
-// Quick add: pick what it is, see only what that needs.
-export function openNew(kind = 'task', preset = {}) {
-  const drafts = { event: blankEvent(preset.event) };
-  for (const k of KIND_ORDER) if (k !== 'event') drafts[k] = blankItem(k, preset[k]);
-  let title = preset.title ?? '';
-
+// A new calendar event: always an event, so no type to choose.
+export function openNewEvent(preset = {}) {
+  const d = blankEvent(preset);
   openSheet((close) => {
-    const body = h('div', { class: 'sheet-body' });
-    const paint = (focus) => {
-      const d = drafts[kind];
-      d.title = title;
-      const proxy = { get title() { return title; }, set title(v) { title = v; } };
-      fill(
-        body,
-        Segmented(KIND_ORDER.map((k) => [k, KINDS[k].label]), kind, (k) => {
-          kind = k;
-          paint(false);
-        }, { cls: 'kinds' }),
-        TitleField(proxy, PLACEHOLDER[kind], save, focus),
-        kind === 'event' ? EventForm(d) : ItemForm(d),
-        Actions(Btn('הוספה', save)),
-      );
-    };
     const save = () => {
-      const t = title.trim();
-      if (!t) return toast('צריך לכתוב משהו');
-      const d = { ...drafts[kind], title: t };
-      if (kind === 'event') saveEvent(null, d);
-      else addItem(d);
+      const title = d.title.trim();
+      if (!title) return toast('צריך שם לאירוע');
+      saveEvent(null, { ...d, title });
       close();
-      toast(kind === 'event' ? 'נכנס ליומן 🌿' : `נשמר ב${KINDS[kind].plural} 🌿`);
     };
-    paint(true);
-    return body;
+    return h('div', { class: 'sheet-body' }, TitleField(d, PLACEHOLDER.event, save, true), EventForm(d), Actions(Btn('הוספה', save)));
   });
 }
 

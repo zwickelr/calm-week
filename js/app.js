@@ -2,33 +2,30 @@ import { h } from './dom.js';
 import { load, subscribe } from './store.js';
 import { todayStr } from './dates.js';
 import { CalendarView, restoreScroll } from './calendar.js';
-import { TodayView, TasksView, ShopView, IdeasView } from './sections.js';
-import { openNew } from './editors.js';
+import { ListsView, IdeasView } from './sections.js';
 import { icon } from './icons.js';
 import { startAutoBackup } from './backup.js';
 import { mountMascot, mascotFollow } from './mascot.js';
 
-// Five sections, a floating tab bar, and a round "+" for quick capture.
+// Three tabs: lists (the main one), calendar, ideas. Things are added where they belong:
+// in each list's own add row, or by tapping the calendar.
 const TABS = [
-  ['today', 'היום', 'home'],
+  ['lists', 'רשימות', 'check'],
   ['calendar', 'יומן', 'calendar'],
-  ['tasks', 'משימות', 'check'],
-  ['shop', 'קניות', 'cart'],
   ['ideas', 'רעיונות', 'bulb'],
 ];
-// What "+" adds by default on each tab.
-const ADD_KIND = { today: 'task', calendar: 'event', tasks: 'task', shop: 'shop', ideas: 'idea' };
 // The chameleon takes on a color per tab.
-const TAB_SKIN = { today: 'teal', calendar: 'lilac', tasks: 'lime', shop: 'peach', ideas: 'pink' };
+const TAB_SKIN = { lists: 'teal', calendar: 'lilac', ideas: 'pink' };
 
 const UI_KEY = 'rotemly-ui';
-const ui = { tab: 'today', day: todayStr(), cal: { mode: 'week', anchor: todayStr(), filter: null }, taskFilter: 'open', ideasTab: 'idea' };
+const ui = { tab: 'lists', day: todayStr(), cal: { mode: 'week', anchor: todayStr() }, ideasTab: 'idea' };
 try {
   const saved = JSON.parse(sessionStorage.getItem(UI_KEY));
   if (saved) Object.assign(ui, saved, { day: todayStr() });
 } catch {
   // A fresh start is fine.
 }
+if (!TABS.some(([k]) => k === ui.tab)) ui.tab = 'lists';
 
 function set(patch) {
   Object.assign(ui, patch);
@@ -48,25 +45,20 @@ const go = (tab) => {
 
 function render() {
   const today = todayStr();
-  const ctx = { today, ui, set, go };
   const page = {
-    today: () => TodayView(ctx),
+    lists: () => ListsView(),
     calendar: () => CalendarView({ today, cal: ui.cal, setCal: (p) => set({ cal: { ...ui.cal, ...p } }) }),
-    tasks: () => TasksView(ctx),
-    shop: () => ShopView(ctx),
-    ideas: () => IdeasView(ctx),
+    ideas: () => IdeasView({ ui, set }),
   }[ui.tab]();
-  const add = () => openNew(ui.tab === 'ideas' ? ui.ideasTab : ADD_KIND[ui.tab], ui.tab === 'calendar' ? { event: { date: ui.cal.anchor >= today && ui.cal.mode === '3day' ? ui.cal.anchor : today } } : {});
   document.getElementById('app').replaceChildren(page);
   document.getElementById('dock').replaceChildren(
     h(
       'nav',
       { class: 'tabbar', 'aria-label': 'מדורים' },
       TABS.map(([k, label, ic]) =>
-        h('button', { class: `tab${ui.tab === k ? ' on' : ''}`, 'aria-label': label, 'aria-current': ui.tab === k ? 'page' : null, onclick: () => go(k) }, icon(ic, 22), h('span', { class: 'tab-label' }, label)),
+        h('button', { class: `tab${ui.tab === k ? ' on' : ''}`, 'aria-current': ui.tab === k ? 'page' : null, onclick: () => go(k) }, icon(ic, 22), h('span', { class: 'tab-label' }, label)),
       ),
     ),
-    h('button', { class: 'fab', 'aria-label': 'להוסיף', onclick: add }, icon('plus', 26)),
   );
   if (ui.tab === 'calendar') restoreScroll();
 }

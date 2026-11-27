@@ -21,27 +21,30 @@ type (300 for titles), a floating dark translucent pill tab bar with a black act
 lime round "+" next to it. Tokens at the top of `css/app.css`. Line icons in `js/icons.js`.
 
 ## What's in the app (and decisions she made)
-Her own calendar, no Google (she chose this; Google Cloud asked for a card). Five tabs:
-- היום (`sections.js` TodayView): today's events, tasks due today/overdue, urgent tasks and
-  shopping, the next 7 days. Backup button (↓) at the top.
-- יומן (`calendar.js`): 3 days / week / month. Hours in a scrolling window that opens an hour
-  before now. Tap an empty slot or a day to add; tap an event to edit. Category filter chips.
-- משימות: filters הכל / היום / בקרוב / באיחור / דוחה ("things I'm avoiding" is a flag) / הושלמו.
-  Tasks have due date, priority (דחוף / בקרוב / מתי שהוא), tags, steps (subtasks), notes.
-  "להפוך לאירוע ביומן" creates the event and marks the task done (no duplicate).
-- קניות: three lists (סופר ומכולת, חשוב וסידורים, כיף ונחמד שיהיה). The list is what it is;
-  priority and need-by date are separate. Bought items fold into "נקנו".
-- רעיונות: ideas (status נשמר / בודקת / בתהליך, tags) and dreams, as tiles. Either can be
-  promoted to a task in place (same record, notes kept).
-- "+" quick add: choose task / event / shopping / idea / dream; only that type's fields show.
+Her own calendar, no Google (she chose this; Google Cloud asked for a card). Three tabs, icons only
+in a floating dark pill: רשימות (main, default), יומן, רעיונות. No general "+": things are added
+where they belong (each list's add row with a round ✓ button, or the calendar).
+- רשימות (`sections.js` ListsView), cards like the old shopping screen (`LISTS` in `model.js`):
+  לעשות (tasks, no time), סופר (groceries), לקנות (everything else to buy; priority and a
+  need-by date tell urgent from someday). Ticked items fold into "סומנו" at the bottom.
+  A task can become a calendar event ("להפוך לאירוע ביומן"): the task is marked done, no duplicate.
+- יומן (`calendar.js`): 3 days / week / month. No big date title and no category filter (she
+  removed them); the + / היום / arrows sit together. Hours scroll in their own window and open an
+  hour before now. Tap an empty slot or a day to add. Events are full color (not dimmed when past),
+  4px corners; the "now" line is black. Adding is always an event (no type tabs) and shows no toast.
+- Event window: day, then "מ־ / עד" times, category chips, then "כל היום" and the repeat dropdown
+  together, then notes. Text fields show only a black underline on focus.
+- רעיונות: inner tabs עכשיו (ideas) and מתישהו (dreams & someday). Either can become a to-do.
 
-Calendar categories (`js/model.js`): בריאות ותורים, ספורט וכושר, חברים ומשפחה (weddings),
-הופעות ובילויים, זמן לעצמי, תזכורות ודדליינים (black, stands out), ימים שנתיים. Optional.
-Repeats: daily, weekly, monthly, yearly, and yearly by the Hebrew date (memorial days / אזכרה),
-see `js/recur.js`. Deleting a repeating event asks "רק הפעם" (adds to `skip`) or the whole series.
+Calendar categories (`js/model.js`): סידורים (lilac, the not-fun stuff: doctor, bank), ספורט
+(mint), כיף (yellow: friends, family, weddings, shows), זמן לעצמי (blue), תזכורות (pink).
+Optional. Old ones were merged (`OLD_CATEGORY`). Repeats: daily, weekly, monthly, yearly, and
+yearly by the Hebrew date (memorial days / אזכרה), see `js/recur.js`. Deleting a repeating event
+asks "רק הפעם" (adds to `skip`) or the whole series.
 
-Limits she knows about: no notifications when the app is closed (would need a server);
-data lives on the phone, so she saves a backup file to iCloud from the backup button.
+Removed on her request: the backup screen (a quiet 7-day local snapshot still runs), the Today
+and Tasks tabs, the general "+", the event toast. Limits she knows about: no notifications when the
+app is closed (would need a server); data lives only on the phone.
 
 ## Data
 localStorage `calm-week-v1`, `{ v: 2, items, events, prefs }` (shapes documented in `js/store.js`).
@@ -49,11 +52,12 @@ localStorage `calm-week-v1`, `{ v: 2, items, events, prefs }` (shapes documented
 Starter examples in `js/seed.js`. Local snapshots of the last 7 days in `calm-week-snapshots`.
 
 ## The chameleon
-An original, cute turquoise chameleon (`js/mascot.js`), drawn as one inline SVG whose colors
-come from CSS variables, so it can change color (teal, lime, lilac, peach, pink) with a fade.
-`Chameleon({ size, color })` makes one anywhere. For now it's a small overlay above the "+":
-it takes each tab's color, and a tap switches it to the next color. She'll pick more places later.
-Not a copy of her reference pictures (a green app icon and a wizard chameleon); no wizard hat.
+`js/mascot.js`: one inline SVG in a sticker style (thick dark outline, striped back and tail,
+two big googly eyes, big curled tail, white sticker edge, a little sparkle). Colors come from CSS
+variables (skin, stripe, belly, accent), so it changes color with a fade: teal, lime, lilac,
+peach, pink. `Chameleon({ size, color })` makes one anywhere. For now it's a small overlay in the
+bottom corner; each tab gives it a color, and a tap switches to the next. She sent a wizard
+chameleon picture as the style reference; we drew our own (no tracing, no hat).
 
 ## Still to decide with her
 Whether reminders matter enough to add a push service; any tweaks to categories and lists.

@@ -1,15 +1,15 @@
 import { h } from './dom.js';
 
-// The app's chameleon: small, round and friendly. One drawing whose colors come from
+// The app's chameleon, in a sticker style. One drawing whose colors come from
 // CSS variables, so it can change color like a real chameleon (and fade between them).
 // Reusable anywhere: Chameleon({ size, color }) returns an element.
 
 export const SKINS = {
-  teal: { skin: '#3fd3c3', dark: '#1d9f92', belly: '#b6f1e9' },
-  lime: { skin: '#c9e44a', dark: '#8fae1c', belly: '#ecf6b3' },
-  lilac: { skin: '#a996f0', dark: '#7360c9', belly: '#e1d9fb' },
-  peach: { skin: '#f6b77f', dark: '#d07f3c', belly: '#fbe2c9' },
-  pink: { skin: '#f59cc6', dark: '#cf5f93', belly: '#fcd9ea' },
+  teal: { skin: '#3fd3c3', stripe: '#8f7ee6', belly: '#c4f4ee', accent: '#dcee6b' },
+  lime: { skin: '#b9dd3e', stripe: '#3fb8c9', belly: '#ecf7bd', accent: '#bcadf4' },
+  lilac: { skin: '#a893f3', stripe: '#3fd3c3', belly: '#e6dffd', accent: '#dcee6b' },
+  peach: { skin: '#f7b27c', stripe: '#ef7fae', belly: '#fde3cd', accent: '#3fd3c3' },
+  pink: { skin: '#f597c4', stripe: '#8f7ee6', belly: '#fddcec', accent: '#dcee6b' },
 };
 export const SKIN_ORDER = Object.keys(SKINS);
 
@@ -17,38 +17,81 @@ const NS = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}, ...kids) => {
   const el = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  el.append(...kids);
+  el.append(...kids.flat(Infinity));
   return el;
 };
 
-const TAIL = 'M40 74 C24 76 14 90 22 100 C30 110 46 104 45 93 C44 85 33 86 34 94';
+let uidN = 0;
 
+const TAIL = 'M88 140 C60 146 36 160 38 180 C40 197 66 199 75 186 C82 175 73 164 62 168 C54 171 57 181 64 180';
+const BODY = 'M78 146 C64 116 84 82 118 79 C147 76 166 96 161 121 C158 141 138 153 112 153 C98 153 86 152 78 146 Z';
+const HEAD = 'M131 98 C125 70 145 50 170 52 C193 54 205 72 201 92 C197 109 179 115 158 113 C145 112 135 107 131 98 Z';
+
+// A sticker-style chameleon: dark outline, striped back and tail, big googly eyes, curled tail.
 function drawing() {
+  const n = ++uidN;
+  const edge = `cham-edge-${n}`;
+  const clip = `cham-clip-${n}`;
+  const line = { stroke: 'var(--cham-line)', 'stroke-width': 4.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+  const leg = (x1, y1, x2, y2, fx) => [
+    s('path', { d: `M${x1} ${y1} L${x2} ${y2}`, fill: 'none', stroke: 'var(--cham-line)', 'stroke-width': 17, 'stroke-linecap': 'round' }),
+    s('path', { d: `M${x1} ${y1} L${x2} ${y2}`, fill: 'none', stroke: 'var(--cham-skin)', 'stroke-width': 8.5, 'stroke-linecap': 'round', class: 'cham-fill' }),
+    s('ellipse', { cx: fx, cy: y2 + 2, rx: 9, ry: 5.5, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
+  ];
   return s(
     'svg',
-    { viewBox: '8 14 106 98', class: 'cham-svg', 'aria-hidden': 'true' },
-    // White sticker edge, then a darker outline, then the body: the cute sticker look.
-    s('g', { class: 'cham-edge' }, s('path', { d: TAIL, 'stroke-width': 20 }), s('ellipse', { cx: 60, cy: 70, rx: 30, ry: 22 }), s('circle', { cx: 85, cy: 52, r: 25 })),
-    s('path', { d: TAIL, class: 'cham-tail-line', 'stroke-width': 13 }),
-    s('path', { d: TAIL, class: 'cham-tail', 'stroke-width': 9 }),
-    // Legs
-    s('g', { class: 'cham-legs' }, s('rect', { x: 45, y: 78, width: 10, height: 16, rx: 5 }), s('rect', { x: 68, y: 78, width: 10, height: 16, rx: 5 })),
-    s('g', { class: 'cham-toes' }, s('circle', { cx: 47, cy: 93, r: 3.2 }), s('circle', { cx: 53, cy: 93, r: 3.2 }), s('circle', { cx: 70, cy: 93, r: 3.2 }), s('circle', { cx: 76, cy: 93, r: 3.2 })),
-    // Body and belly
-    s('ellipse', { cx: 60, cy: 70, rx: 27, ry: 19, class: 'cham-skin' }),
-    s('path', { d: 'M38 76 C48 88 72 88 84 76 C72 82 50 82 38 76 Z', class: 'cham-belly' }),
-    // Back spots
-    s('g', { class: 'cham-spots' }, s('circle', { cx: 50, cy: 59, r: 4 }), s('circle', { cx: 61, cy: 55, r: 4.5 }), s('circle', { cx: 72, cy: 59, r: 3.5 })),
-    // Head with a little rounded crest
-    s('path', { d: 'M70 40 C72 26 86 22 92 30 C84 30 78 34 76 40 Z', class: 'cham-crest' }),
-    s('circle', { cx: 85, cy: 52, r: 22, class: 'cham-skin' }),
-    s('ellipse', { cx: 96, cy: 63, rx: 5, ry: 3.2, class: 'cham-cheek' }),
-    s('path', { d: 'M86 66 C92 71 100 69 104 63', class: 'cham-smile' }),
-    s('circle', { cx: 102, cy: 50, r: 1.4, class: 'cham-nostril' }),
-    // The big turret eye
-    s('circle', { cx: 86, cy: 47, r: 13, class: 'cham-skin cham-eye-turret' }),
-    s('g', { class: 'cham-eye' }, s('circle', { cx: 87, cy: 47, r: 9, class: 'cham-eye-white' }), s('circle', { cx: 89, cy: 47, r: 5, class: 'cham-pupil' }), s('circle', { cx: 91, cy: 45, r: 1.7, class: 'cham-glint' })),
-    s('path', { d: 'M78 46 C80 38 94 38 96 46 Z', class: 'cham-lid cham-skin' }),
+    { viewBox: '22 22 200 180', class: 'cham-svg', 'aria-hidden': 'true' },
+    s(
+      'defs',
+      {},
+      s(
+        'filter',
+        { id: edge, x: '-10%', y: '-10%', width: '120%', height: '120%' },
+        s('feMorphology', { in: 'SourceAlpha', operator: 'dilate', radius: 5, result: 'grow' }),
+        s('feFlood', { 'flood-color': '#ffffff' }),
+        s('feComposite', { in2: 'grow', operator: 'in', result: 'edge' }),
+        s('feMerge', {}, s('feMergeNode', { in: 'edge' }), s('feMergeNode', { in: 'SourceGraphic' })),
+      ),
+      s('clipPath', { id: clip }, s('path', { d: BODY })),
+    ),
+    s(
+      'g',
+      { filter: `url(#${edge})` },
+      // Little sparkle
+      s('path', { d: 'M44 66 L48 78 L60 82 L48 86 L44 98 L40 86 L28 82 L40 78 Z', fill: 'var(--cham-accent)', ...line, 'stroke-width': 3.5, class: 'cham-fill cham-spark' }),
+      // Tail: outline, skin, then stripes painted as dashes
+      s('path', { d: TAIL, fill: 'none', stroke: 'var(--cham-line)', 'stroke-width': 27, 'stroke-linecap': 'round' }),
+      s('path', { d: TAIL, fill: 'none', stroke: 'var(--cham-skin)', 'stroke-width': 18, 'stroke-linecap': 'round', class: 'cham-fill' }),
+      s('path', { d: TAIL, fill: 'none', stroke: 'var(--cham-stripe)', 'stroke-width': 18, 'stroke-dasharray': '7 15', 'stroke-dashoffset': 4, class: 'cham-fill' }),
+      leg(96, 146, 92, 174, 90),
+      // Body with stripes and a lighter belly
+      s('path', { d: BODY, fill: 'var(--cham-skin)', class: 'cham-fill' }),
+      s(
+        'g',
+        { 'clip-path': `url(#${clip})` },
+        s('path', { d: 'M80 150 C100 160 140 158 162 132 L170 170 L70 170 Z', fill: 'var(--cham-belly)', class: 'cham-fill' }),
+        ['M104 74 C97 98 97 122 104 152', 'M125 72 C118 98 118 124 125 156', 'M146 80 C139 104 139 126 145 150'].map((d) =>
+          s('path', { d, fill: 'none', stroke: 'var(--cham-stripe)', 'stroke-width': 9, 'stroke-linecap': 'round', class: 'cham-fill' }),
+        ),
+      ),
+      s('path', { d: BODY, fill: 'none', ...line }),
+      leg(138, 146, 142, 174, 144),
+      // Head (a little big, for cute): crest and far eye peek out behind it
+      s(
+        'g',
+        { transform: 'translate(160 86) scale(1.2) translate(-160 -86)' },
+      s('path', { d: 'M138 72 C139 50 158 40 174 50 L162 62 Z', fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
+      s('g', { class: 'cham-eye far' }, s('circle', { cx: 189, cy: 57, r: 14, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }), s('circle', { cx: 190, cy: 56, r: 9.5, fill: '#fff' }), s('circle', { cx: 192, cy: 56, r: 5, fill: '#1b1b1b', class: 'cham-pupil' })),
+      s('path', { d: HEAD, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
+      s('ellipse', { cx: 186, cy: 99, rx: 7, ry: 4.5, fill: '#ff8fb1', opacity: 0.6 }),
+      s('path', { d: 'M158 96 C170 106 188 104 199 93', fill: 'none', ...line, 'stroke-width': 4 }),
+      s('circle', { cx: 199, cy: 80, r: 2, fill: 'var(--cham-line)' }),
+      // The big near eye
+      s('circle', { cx: 163, cy: 70, r: 21, fill: 'var(--cham-skin)', ...line, class: 'cham-fill' }),
+      s('g', { class: 'cham-eye' }, s('circle', { cx: 164, cy: 69, r: 15.5, fill: '#fff' }), s('circle', { cx: 168, cy: 69, r: 8, fill: '#1b1b1b', class: 'cham-pupil' }), s('circle', { cx: 171, cy: 65, r: 2.8, fill: '#fff' })),
+      s('path', { d: 'M142 70 A21 21 0 0 1 184 70 Z', fill: 'var(--cham-skin)', ...line, class: 'cham-lid cham-fill' }),
+      ),
+    ),
   );
 }
 
@@ -62,8 +105,9 @@ export function setSkin(el, color) {
   const c = SKINS[color] ?? SKINS.teal;
   el.dataset.skin = color;
   el.style.setProperty('--cham-skin', c.skin);
-  el.style.setProperty('--cham-dark', c.dark);
+  el.style.setProperty('--cham-stripe', c.stripe);
   el.style.setProperty('--cham-belly', c.belly);
+  el.style.setProperty('--cham-accent', c.accent);
 }
 
 // For now it lives as a small overlay above the "+": it takes on each tab's color,

@@ -1,10 +1,10 @@
 import { h } from './dom.js';
 import { getState } from './store.js';
-import { addDays, startOfWeek, startOfMonth, addMonths, monthLabel, rangeLabel, weekDays, dow, fromStr, nowHM } from './dates.js';
+import { addDays, startOfWeek, startOfMonth, addMonths, monthLabel, weekDays, dow, fromStr, nowHM } from './dates.js';
 import { occurrences } from './recur.js';
-import { CATEGORIES, CATEGORY_ORDER, categoryColor, textOn } from './model.js';
-import { PageHead, Segmented, RoundBtn } from './ui.js';
-import { openNew, openEvent } from './editors.js';
+import { categoryColor, textOn } from './model.js';
+import { Segmented, RoundBtn } from './ui.js';
+import { openNewEvent, openEvent } from './editors.js';
 import { pad } from './util.js';
 
 // Calendar: 3 days, a week (Sunday left, like Google Calendar) or a month.
@@ -24,53 +24,35 @@ const colors = (ev) => {
   return { '--c': c, '--t': textOn(c) };
 };
 
-function visible(filter) {
-  const all = getState().events;
-  return filter ? all.filter((e) => e.category === filter) : all;
-}
 
 export function CalendarView({ today, cal, setCal }) {
-  const { mode, anchor, filter } = cal;
+  const { mode, anchor } = cal;
   const days = mode === '3day' ? 3 : 7;
   const start = mode === 'week' ? startOfWeek(anchor) : mode === 'month' ? startOfMonth(anchor) : anchor;
   const step = (n) => setCal({ anchor: mode === 'month' ? addMonths(anchor, n) : addDays(start, n * days) });
-  const title = mode === 'month' ? monthLabel(start) : rangeLabel(start, days);
-
-  const nav = h(
-    'div',
-    { class: 'head-actions', dir: 'ltr' },
-    RoundBtn('back', mode === 'month' ? 'חודש קודם' : 'אחורה', () => step(-1)),
-    RoundBtn('next', mode === 'month' ? 'חודש הבא' : 'קדימה', () => step(1)),
-  );
+  const addDate = mode === '3day' && anchor > today ? anchor : today;
 
   const el = h(
     'section',
     { class: 'page cal-page' },
-    PageHead(title, null, nav),
     h(
       'div',
       { class: 'cal-tools' },
       Segmented([['3day', '3 ימים'], ['week', 'שבוע'], ['month', 'חודש']], mode, (m) => setCal({ mode: m, anchor: m === '3day' ? today : anchor })),
-      h('button', { class: 'chip', onclick: () => setCal({ anchor: today }) }, 'היום'),
-    ),
-    h(
-      'div',
-      { class: 'chips scroll-x', role: 'group', 'aria-label': 'סינון לפי קטגוריה' },
-      CATEGORY_ORDER.map((c) =>
+      h(
+        'div',
+        { class: 'cal-nav' },
+        RoundBtn('plus', 'אירוע חדש', () => openNewEvent({ date: addDate }), 'dark small'),
+        h('button', { class: 'chip', onclick: () => setCal({ anchor: today }) }, 'היום'),
         h(
-          'button',
-          {
-            class: `chip cat${filter === c ? ' on' : ''}`,
-            style: { '--c': CATEGORIES[c].color, '--t': textOn(CATEGORIES[c].color) },
-            'aria-pressed': String(filter === c),
-            onclick: () => setCal({ filter: filter === c ? null : c }),
-          },
-          h('span', { class: 'cat-dot' }),
-          CATEGORIES[c].label,
+          'div',
+          { class: 'cal-arrows', dir: 'ltr' },
+          RoundBtn('back', mode === 'month' ? 'חודש קודם' : 'אחורה', () => step(-1), 'small'),
+          RoundBtn('next', mode === 'month' ? 'חודש הבא' : 'קדימה', () => step(1), 'small'),
         ),
       ),
     ),
-    mode === 'month' ? MonthGrid(start, today, filter, setCal) : TimeGrid(start, days, today, filter),
+    mode === 'month' ? MonthGrid(start, today, setCal) : TimeGrid(start, days, today),
   );
   addSwipe(el, step);
   return el;
@@ -83,9 +65,9 @@ export function restoreScroll() {
   s.scrollTop = scrollTop;
 }
 
-function TimeGrid(start, n, today, filter) {
+function TimeGrid(start, n, today) {
   const days = Array.from({ length: n }, (_, i) => addDays(start, i));
-  const occ = occurrences(visible(filter), start, addDays(start, n));
+  const occ = occurrences(getState().events, start, addDays(start, n));
   const cols = `var(--gutter) repeat(${n}, minmax(0, 1fr))`;
   return h(
     'div',
@@ -113,7 +95,7 @@ function TimeGrid(start, n, today, filter) {
 function DayHead(day, today) {
   return h(
     'button',
-    { class: `cal-dayhead${day === today ? ' today' : ''}${day < today ? ' past' : ''}`, 'aria-label': `אירוע חדש ב-${fromStr(day).getDate()}`, onclick: () => openNew('event', { event: { date: day } }) },
+    { class: `cal-dayhead${day === today ? ' today' : ''}${day < today ? ' past' : ''}`, 'aria-label': `אירוע חדש ב-${fromStr(day).getDate()}`, onclick: () => openNewEvent({ date: day }) },
     h('span', { class: 'cal-dayname' }, DAY_LETTERS[dow(day)]),
     h('span', { class: 'cal-daynum' }, fromStr(day).getDate()),
   );
@@ -122,7 +104,7 @@ function DayHead(day, today) {
 function AllDayCell(day, today, list) {
   const cell = h(
     'div',
-    { class: `cal-allday-cell${day < today ? ' past' : ''}`, onclick: (e) => e.target === cell && openNew('event', { event: { date: day } }) },
+    { class: `cal-allday-cell${day < today ? ' past' : ''}`, onclick: (e) => e.target === cell && openNewEvent({ date: day }) },
     list.map((e) => h('button', { class: 'chip-ev', style: colors(e), dir: 'auto', onclick: () => openEvent(e.id, e.date) }, e.title)),
   );
   return cell;
@@ -144,7 +126,7 @@ function DayColumn(day, today, list) {
       onclick: (e) => {
         if (e.target !== col) return;
         const m = Math.min(Math.floor(e.offsetY / (HOUR_PX / 2)) * 30, 23 * 60);
-        openNew('event', { event: { date: day, time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}` } });
+        openNewEvent({ date: day, time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}` });
       },
     },
     blocks.map((b) =>
@@ -171,12 +153,12 @@ function DayColumn(day, today, list) {
   return col;
 }
 
-function MonthGrid(monthStart, today, filter, setCal) {
+function MonthGrid(monthStart, today, setCal) {
   const gridStart = startOfWeek(monthStart);
   const nextMonth = addMonths(monthStart, 1);
   const weeks = Math.ceil((dow(monthStart) + (fromStr(addDays(nextMonth, -1)).getDate())) / 7);
   const end = addDays(gridStart, weeks * 7);
-  const occ = occurrences(visible(filter), gridStart, end);
+  const occ = occurrences(getState().events, gridStart, end);
   const cells = [];
   for (let d = gridStart; d < end; d = addDays(d, 1)) {
     const list = occ.filter((e) => e.date === d).sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
@@ -198,6 +180,7 @@ function MonthGrid(monthStart, today, filter, setCal) {
   return h(
     'div',
     { class: 'month card-white', dir: 'ltr' },
+    h('p', { class: 'm-title', dir: 'rtl' }, monthLabel(monthStart)),
     h('div', { class: 'm-head' }, weekDays(gridStart).map((d) => h('span', {}, DAY_LETTERS[dow(d)]))),
     h('div', { class: 'm-grid' }, cells),
   );

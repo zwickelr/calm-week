@@ -1,5 +1,6 @@
 import { seed } from './seed.js';
 import { addMinutes } from './dates.js';
+import { OLD_CATEGORY, SHOP_LISTS } from './model.js';
 
 // Everything stays in this browser (localStorage); a backup file can be saved to iCloud.
 // state = { v: 2, items: [...], events: [...], prefs: {} }
@@ -66,7 +67,7 @@ const OLD_KIND = {
   sport: ['task', {}],
   someday: ['dream', {}],
   idea: ['idea', { status: 'captured' }],
-  buy: ['shop', { list: 'essentials' }],
+  buy: ['shop', { list: 'buy' }],
 };
 
 export function migrate(s) {
@@ -88,6 +89,7 @@ export function migrate(s) {
   }
   for (const e of s.events) {
     e.category ??= null;
+    if (e.category in OLD_CATEGORY) e.category = OLD_CATEGORY[e.category];
     delete e.colorId;
     e.repeat ??= 'none';
     e.span ??= 1;
@@ -95,6 +97,8 @@ export function migrate(s) {
     e.notes ??= '';
   }
   s.items = s.items.map(newItem);
+  // Shopping is two lists now: groceries, and everything else.
+  for (const t of s.items) if (t.kind === 'shop' && !(t.list in SHOP_LISTS)) t.list = 'buy';
   return s;
 }
 

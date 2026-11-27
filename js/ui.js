@@ -49,9 +49,10 @@ export const RoundBtn = (name, label, onclick, cls = '') => h('button', { class:
 // A friendly empty state.
 export const Empty = (text, hint) => h('div', { class: 'empty' }, h('p', { class: 'empty-text' }, text), hint && h('p', { class: 'empty-hint' }, hint));
 
-// One-line add row inside a card.
+// One-line add row inside a card, with a round ✓ to confirm (Enter works too).
 export function AddRow(placeholder, onAdd, id) {
   let value = '';
+  const ok = h('button', { class: 'add-ok', 'aria-label': 'להוסיף', disabled: true, onclick: () => commit() }, '✓');
   const input = h('input', {
     class: 'add-input',
     id,
@@ -60,7 +61,10 @@ export function AddRow(placeholder, onAdd, id) {
     enterkeyhint: 'done',
     autocomplete: 'off',
     dir: 'auto',
-    oninput: (e) => (value = e.target.value),
+    oninput: (e) => {
+      value = e.target.value;
+      ok.disabled = !value.trim();
+    },
     onkeydown: (e) => {
       if (e.key === 'Enter' && !e.isComposing) {
         e.preventDefault();
@@ -76,5 +80,5 @@ export function AddRow(placeholder, onAdd, id) {
     onAdd(title);
     setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true }));
   };
-  return h('div', { class: 'add-row' }, h('span', { class: 'add-plus', 'aria-hidden': 'true' }, icon('plus', 18)), input);
+  return h('div', { class: 'add-row' }, input, ok);
 }

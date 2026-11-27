@@ -1,4 +1,6 @@
 import { update, getState, itemById, eventById, newItem } from './store.js';
+
+export { update };
 import { uid } from './util.js';
 import { toast } from './sheet.js';
 
@@ -34,7 +36,7 @@ export function removeItem(id) {
 export function promoteToTask(id) {
   const t = itemById(id);
   editItem(id, { kind: 'task', origin: t.kind, done: false });
-  toast('עבר למשימות 🌱');
+  toast('עבר לרשימת לעשות 🌱');
 }
 
 export function clearBought() {
@@ -60,7 +62,6 @@ export function saveEvent(id, fields) {
 export function taskToEvent(taskId, fields) {
   const id = saveEvent(null, { ...fields, fromTask: taskId });
   setDone(taskId, true);
-  toast('נכנס ליומן והמשימה סומנה 🌿');
   return id;
 }
 
