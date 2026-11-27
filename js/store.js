@@ -105,16 +105,17 @@ export function migrate(s) {
     s.lists = s.lists.filter((l) => l.key !== 'color-test');
     const buy = s.lists.find((l) => l.key === 'buy');
     if (buy) {
-      buy.card = '#FFAD99';
+      buy.card = '#80E1FF';
       delete buy.showColor;
     }
     s.prefs.buyColorPicked = true;
   }
-  // Her latest pick for "כיף לקנות" (after #9EF3F5 and #9EE7FF): coral #FFAD99.
-  if (!s.prefs.buyColorFFAD99) {
+  // Her picks for "כיף לקנות" went #9EF3F5 → #9EE7FF → coral #FFAD99 → a brighter blue.
+  // Back to blue, brighter than #9EE7FF.
+  if (!s.prefs.buyColor80E1FF) {
     const buy = s.lists.find((l) => l.key === 'buy');
-    if (buy) buy.card = '#FFAD99';
-    s.prefs.buyColorFFAD99 = true;
+    if (buy) buy.card = '#80E1FF';
+    s.prefs.buyColor80E1FF = true;
   }
   const keys = new Set(s.lists.map((l) => l.key));
   for (const t of s.items) {

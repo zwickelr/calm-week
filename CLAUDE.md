@@ -27,9 +27,9 @@ in a white pill with a soft shadow and a purple (#a996f0) circle for the open ta
 No general "+" anywhere: things are added where they belong.
 - רשימות (`sections.js` ListsView): title, then a card per list, no counts and no subtitles:
   כיף לעשות (fun to-dos, lime), סידורים (not-fun to-dos, lilac), סופר (groceries, white),
-  כיף לקנות (fun things to buy, coral #FFAD99), then her own lists (`state.lists`, "+ רשימה חדשה" at the
+  כיף לקנות (fun things to buy, bright blue #80E1FF), then her own lists (`state.lists`, "+ רשימה חדשה" at the
   bottom; a custom list has a trash button). A list's `card` is a brand name or a hex color.
-  After testing colors (and a color picker she then removed), כיף לקנות is coral #FFAD99. Each list has an add row; the round ✓ shows only
+  After testing colors (and a color picker she then removed), כיף לקנות is bright blue #80E1FF. Each list has an add row; the round ✓ shows only
   once something is typed (placeholders align right). Ticking fills the circle with ✓, then happy brand-color
   confetti (`confetti.js`: a pop from the circle plus a slow ~4s flutter of paper, stars and dots
   over the whole screen), then hides the item quietly (no toast; she removed it); there is no "done" section.
