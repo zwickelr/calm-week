@@ -5,7 +5,7 @@ import { ListsView, IdeasView } from './sections.js';
 import { icon } from './icons.js';
 import { startAutoBackup } from './backup.js';
 import { mountMascot, mascotFollow } from './mascot.js';
-import { startLizard } from './lizard.js';
+import { startLizard, blendIn } from './lizard.js';
 
 // Two tabs: lists (the main one) and ideas. She removed the calendar tab; its code
 // (calendar.js) and her saved events are kept in case she wants it back.
@@ -53,6 +53,8 @@ function render() {
   }[ui.tab]();
   const app = document.getElementById('app');
   app.replaceChildren(page);
+  // The chameleon blends into whatever card is now behind her.
+  requestAnimationFrame(blendIn);
   document.getElementById('dock').replaceChildren(
     h(
       'nav',

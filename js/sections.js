@@ -2,11 +2,10 @@ import { h } from './dom.js';
 import { getState } from './store.js';
 import { priorityRank } from './model.js';
 import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
-import { icon } from './icons.js';
+import { icon, ideaIcon } from './icons.js';
 import { addItem, tick, removeItem, addList } from './actions.js';
 import { openItem, openListMenu } from './editors.js';
-import { Illustration } from './illustrations.js';
-import { Chameleon } from './mascot.js';
+import { camo } from './lizard.js';
 
 const items = (kind) => getState().items.filter((t) => t.kind === kind);
 
@@ -19,9 +18,6 @@ function ItemRow(t) {
   const main = t.kind === 'task' ? h('button', { class: 'row-main', onclick: () => openItem(t.id) }, title, meta) : h('div', { class: 'row-main' }, title);
   return SwipeRow(h('div', { class: 'row-item' }, Check(false, (e) => tick(t.id, e.currentTarget), t.title), main), () => removeItem(t.id), t.title);
 }
-
-// An empty list or page: the chameleon sits there with a gentle line.
-const LizardEmpty = (text) => h('div', { class: 'lizard-empty' }, Chameleon({ size: 52, label: '' }), h('p', {}, text));
 
 const byPriority = (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || (a.due ?? '9').localeCompare(b.due ?? '9');
 
@@ -37,14 +33,14 @@ export function ListsView() {
       const hex = l.card.startsWith('#');
       return h(
         'section',
-        { class: `card ${hex ? 'tint' : l.card}`, style: hex ? { '--card-bg': l.card } : {} },
+        { class: `card ${hex ? 'tint' : l.card}`, style: hex ? { '--card-bg': l.card } : {}, onfocusin: (e) => camo(getComputedStyle(e.currentTarget).backgroundColor, true) },
         h(
           'div',
           { class: 'card-head' },
           h('h2', { class: 'card-title', dir: 'auto' }, l.label),
           RoundBtn('dots', `עריכת הרשימה ${l.label}`, () => openListMenu(l.key), 'ghost small'),
         ),
-        list.length > 0 ? h('div', { class: 'list' }, list.map(ItemRow)) : LizardEmpty('ריק פה. מה בא לך להוסיף?'),
+        list.length > 0 && h('div', { class: 'list' }, list.map(ItemRow)),
         AddRow(l.placeholder || 'להוסיף…', (title) => addItem({ kind: l.kind, title, list: l.key }), `add-${l.key}`),
       );
     }),
@@ -53,7 +49,7 @@ export function ListsView() {
 }
 
 // ---------- Ideas: now (ideas) and someday (dreams) ----------
-// Each idea gets an illustration picked from its words. Deleting happens in edit mode
+// Each idea gets a line icon picked from its words. Deleting happens in edit mode
 // ("עריכה" at the top), not from a button on every card.
 const IDEA_TABS = {
   idea: { label: 'עכשיו', placeholder: 'רעיון חדש…', empty: 'עוד אין רעיונות. כל רעיון קטן נחשב!' },
@@ -80,12 +76,12 @@ export function IdeasView({ ui, set }) {
               'div',
               { class: `tile ${['lilac', 'lime', 'white'][i % 3]}` },
               editing && h('button', { class: 'tile-del', 'aria-label': `למחוק: ${t.title}`, onclick: () => removeItem(t.id) }, icon('trash', 18)),
-              h('span', { class: 'tile-illo' }, Illustration(t.title, 52)),
+              h('span', { class: 'tile-icon' }, ideaIcon(t.title, 22)),
               h('span', { class: 'tile-title', dir: 'auto' }, t.title),
               t.notes && h('span', { class: 'tile-notes', dir: 'auto' }, t.notes),
             ),
           ),
         )
-      : LizardEmpty(cfg.empty),
+      : Empty(cfg.empty),
   );
 }

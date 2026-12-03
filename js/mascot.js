@@ -92,6 +92,31 @@ export function Chameleon({ size = 72, color = 'green', label = 'זיקית', li
   return el;
 }
 
+// A skin made from any color (a list card's), so she can blend into what's behind her.
+export function skinFrom(rgb) {
+  const m = String(rgb).match(/\d+(\.\d+)?/g);
+  if (!m) return null;
+  let [r, g, b] = m.slice(0, 3).map((x) => Number(x) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d < 0.06) return null; // white or gray: no color to take
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hue = (hue * 60 + 360) % 360;
+  const hsl = (H, S, L) => `hsl(${Math.round(H)} ${Math.round(Math.min(1, S) * 100)}% ${Math.round(Math.max(0, Math.min(1, L)) * 100)}%)`;
+  const S = Math.max(s, 0.6);
+  // Stripes in a brand color that stands out from the skin: lilac on green/yellow skins, lime on the rest.
+  const stripe = hue > 40 && hue < 170 ? '#a996f0' : '#dcee6b';
+  return { skin: hsl(hue, S, 0.62), stripe, light: hsl(hue, S, 0.82), shade: hsl(hue, S, 0.36) };
+}
+
+export function setSkinColors(el, colors, name = 'camo') {
+  el.dataset.skin = name;
+  for (const [k, v] of Object.entries(colors)) el.style.setProperty(`--cham-${k}`, v);
+}
+
 export function setSkin(el, color) {
   const c = SKINS[color] ?? SKINS.green;
   el.dataset.skin = color in SKINS ? color : 'green';
@@ -163,7 +188,8 @@ export const overlayEl = () => overlay;
 
 export function nextSkin() {
   if (!overlay) return;
-  const next = SKIN_ORDER[(SKIN_ORDER.indexOf(overlay.dataset.skin) + 1) % SKIN_ORDER.length];
+  const at = SKIN_ORDER.indexOf(overlay.dataset.skin);
+  const next = SKIN_ORDER[(at < 0 ? 0 : at + 1) % SKIN_ORDER.length];
   picked = next;
   setSkin(overlay, next);
 }
@@ -175,10 +201,17 @@ export function hop() {
   overlay.classList.add('hop');
 }
 
+// The tab's own color, which she goes back to over plain background.
+let base = 'green';
 export function mascotFollow(color) {
+  base = color;
   if (!overlay) return;
   picked = null;
   if (overlay.dataset.skin !== color) setSkin(overlay, color);
+}
+
+export function backToBase() {
+  if (overlay && overlay.dataset.skin !== base) setSkin(overlay, base);
 }
 
 export const mascotColor = () => picked ?? overlay?.dataset.skin;

@@ -46,9 +46,10 @@ No general "+" anywhere: things are added where they belong.
 - Event window: day, then "מ־ / עד" times, category chips, then "כל היום" and the repeat dropdown
   together, then notes. Text fields show only a black underline on focus.
 - רעיונות: no subtitle; inner tabs עכשיו (ideas) and מתישהו (dreams & someday), as tiles. Each tile
-  has an illustration picked from its words (`illustrations.js`: tea, vase, palette, music, skate,
-  plant, camera, plane, cook, sport, book, heart, sparkle by default). Tapping opens nothing; deleting
-  is in edit mode ("עריכה" / "סיום" at the top, tiles wiggle and show a trash button).
+  has a line icon picked from its words (`ideaIcon` in `icons.js`: cup, vase, palette, music, skate,
+  leaf, camera, plane, pot, ball, book, heart, sparkle by default; she found illustrations ugly).
+  Tapping opens nothing; deleting is in edit mode ("עריכה" / "סיום" at the top; a trash button on
+  each tile, no wiggle).
 
 Calendar categories (`js/model.js`): סידורים (lilac, the not-fun stuff: doctor, bank), ספורט
 (mint), כיף (yellow: friends, family, weddings, shows), זמן לעצמי (blue), תזכורות (pink).
@@ -72,10 +73,13 @@ colored with CSS variables, so she fades between skins: green (default, brand-fi
 lilac, peach, pink. She is alive: pupils glance around on their own and follow a finger on the
 screen, she blinks and breathes (`Chameleon({ size, color, live: true })`). She's a small overlay in
 the bottom corner; each tab gives her a color (lists green, ideas pink). Her behavior is in
-`js/lizard.js`, with a speech bubble: hello when the app opens (or after 30+ minutes away) with a
-nudge from her lists (due/urgent to-do, else a fun to-do, else an idea); a tap changes her color and
-suggests something fun; ticking an item makes her hop, change color and cheer; she sits in empty
-lists and on an empty ideas page; 23:00–06:00 she sleeps (eyes closed, "zZz", says good night). To change the drawing, edit the original SVG and regenerate
+`js/lizard.js`. Speech bubble: hello when the app opens (or after 30+ minutes away) with a nudge
+("אולי היום: …" from a due/urgent to-do, else a fun to-do, else an idea); a tap changes her color,
+hops, and brings the bubble up again. No "מה דעתך" lines, no bubble when ticking (she just hops and
+flashes a color), and she doesn't sit in empty lists (all removed on request). Camouflage: she takes
+the color of the list card behind her as the page scrolls, or of the list being typed in
+(`skinFrom` makes a skin from any color; white/plain background → the tab's color).
+23:00–06:00 she sleeps (eyes closed, "zZz", says good night). To change the drawing, edit the original SVG and regenerate
 `mascot-art.js` (the colors in the original map to roles; its white background square is dropped, and the white
 fill inside the tail curl is cut out with a mask so the page shows through).
 

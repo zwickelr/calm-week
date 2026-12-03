@@ -1571,24 +1571,11 @@ p {
   box-shadow: none;
 }
 
-/* ---------- Ideas: illustrations and edit mode ---------- */
-.tile-illo {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.tile.white .tile-illo {
-  background: var(--bg);
-}
-
+/* ---------- Ideas: edit mode ---------- */
 .tile-del {
   position: absolute;
   top: 10px;
-  left: 10px;
+  right: 10px;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -1599,35 +1586,8 @@ p {
   box-shadow: 0 4px 10px rgba(20, 20, 20, 0.12);
 }
 
-.tiles.editing .tile {
-  animation: wiggle 0.5s ease-in-out infinite alternate;
-}
-
-.tiles.editing .tile:nth-child(2n) {
-  animation-delay: 0.15s;
-}
-
-@keyframes wiggle {
-  from { transform: rotate(-0.8deg); }
-  to { transform: rotate(0.8deg); }
-}
-
 .edit-toggle {
   align-self: center;
-}
-
-/* ---------- The chameleon in empty places ---------- */
-.lizard-empty {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 0 6px;
-}
-
-.lizard-empty p {
-  margin: 0;
-  font-size: 15px;
-  opacity: 0.7;
 }
 
 /* ---------- The chameleon talks ---------- */
@@ -1694,7 +1654,6 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tiles.editing .tile,
   .cham-overlay.sleeping .zzz {
     animation: none;
   }
