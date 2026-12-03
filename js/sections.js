@@ -2,7 +2,7 @@ import { h } from './dom.js';
 import { getState } from './store.js';
 import { priorityRank } from './model.js';
 import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
-import { icon, ideaIcon } from './icons.js';
+import { icon } from './icons.js';
 import { addItem, tick, removeItem, addList } from './actions.js';
 import { openItem, openListMenu } from './editors.js';
 import { camo } from './lizard.js';
@@ -49,7 +49,7 @@ export function ListsView() {
 }
 
 // ---------- Ideas: now (ideas) and someday (dreams) ----------
-// Each idea gets a line icon picked from its words. Deleting happens in edit mode
+// Ideas are plain cards (she tried illustrations and icons, and removed both). Deleting happens in edit mode
 // ("עריכה" at the top), not from a button on every card.
 const IDEA_TABS = {
   idea: { label: 'עכשיו', placeholder: 'רעיון חדש…', empty: 'עוד אין רעיונות. כל רעיון קטן נחשב!' },
@@ -76,7 +76,6 @@ export function IdeasView({ ui, set }) {
               'div',
               { class: `tile ${['lilac', 'lime', 'white'][i % 3]}` },
               editing && h('button', { class: 'tile-del', 'aria-label': `למחוק: ${t.title}`, onclick: () => removeItem(t.id) }, icon('trash', 18)),
-              h('span', { class: 'tile-icon' }, ideaIcon(t.title, 22)),
               h('span', { class: 'tile-title', dir: 'auto' }, t.title),
               t.notes && h('span', { class: 'tile-notes', dir: 'auto' }, t.notes),
             ),

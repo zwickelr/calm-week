@@ -117,10 +117,12 @@ export function migrate(s) {
     if (buy) buy.card = '#80E1FF';
     s.prefs.buyColor80E1FF = true;
   }
+  // An item whose list is gone moves to a list that exists, so nothing is ever hidden or lost.
   const keys = new Set(s.lists.map((l) => l.key));
+  const home = (kind, wish) => (keys.has(wish) ? wish : s.lists.find((l) => l.kind === kind)?.key ?? s.lists[0]?.key ?? wish);
   for (const t of s.items) {
-    if (t.kind === 'shop' && !keys.has(t.list)) t.list = t.list === 'groceries' ? 'groceries' : 'buy';
-    if (t.kind === 'task' && !keys.has(t.list)) t.list = 'chores';
+    if (t.kind === 'shop' && !keys.has(t.list)) t.list = home('shop', t.list === 'groceries' ? 'groceries' : 'buy');
+    if (t.kind === 'task' && !keys.has(t.list)) t.list = home('task', 'chores');
   }
   return s;
 }

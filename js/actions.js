@@ -75,7 +75,9 @@ export function removeItem(id) {
 // An idea or dream becomes a task in place: same record, notes and tags kept.
 export function promoteToTask(id) {
   const t = itemById(id);
-  editItem(id, { kind: 'task', list: 'fun', origin: t.kind, done: false });
+  const lists = getState().lists;
+  const list = (lists.find((l) => l.key === 'fun') ?? lists.find((l) => l.kind === 'task') ?? lists[0])?.key ?? 'fun';
+  editItem(id, { kind: 'task', list, origin: t.kind, done: false });
   toast('עבר לכיף לעשות 🌱');
 }
 

@@ -22,6 +22,12 @@ export function say(text, ms = 5000) {
   if (!bubble) return;
   bubble.textContent = text;
   bubble.hidden = false;
+  // Always just above her head (measured on the screen), so the bubble never covers her.
+  const btn = overlayEl()?.closest('.cham-overlay');
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    bubble.style.bottom = `${Math.round(window.innerHeight - r.top + 16)}px`;
+  }
   bubble.classList.remove('show');
   void bubble.offsetWidth;
   bubble.classList.add('show');
