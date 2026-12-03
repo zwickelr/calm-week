@@ -1,7 +1,6 @@
 import { h } from './dom.js';
 import { getState } from './store.js';
-import { priorityRank } from './model.js';
-import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
+import { Check, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
 import { icon } from './icons.js';
 import { addItem, tick, removeItem, addList } from './actions.js';
 import { openItem, openListMenu } from './editors.js';
@@ -14,12 +13,14 @@ const items = (kind) => getState().items.filter((t) => t.kind === kind);
 function ItemRow(t) {
   const subs = t.subtasks?.length ? `${t.subtasks.filter((x) => x.done).length}/${t.subtasks.length}` : null;
   const title = h('span', { class: 'row-title', dir: 'auto' }, t.title, t.qty && h('span', { class: 'qty' }, ` × ${t.qty}`));
-  const meta = t.kind === 'task' && (t.priority || t.due || subs) && h('span', { class: 'row-meta' }, PriorityPill(t.priority), DuePill(t.due, t.done), subs && h('span', { class: 'pill' }, subs));
+  // No priority labels (she removed them); a date or steps still show.
+  const meta = t.kind === 'task' && (t.due || subs) && h('span', { class: 'row-meta' }, DuePill(t.due, t.done), subs && h('span', { class: 'pill' }, subs));
   const main = t.kind === 'task' ? h('button', { class: 'row-main', onclick: () => openItem(t.id) }, title, meta) : h('div', { class: 'row-main' }, title);
   return SwipeRow(h('div', { class: 'row-item' }, Check(false, (e) => tick(t.id, e.currentTarget), t.title), main), () => removeItem(t.id), t.title);
 }
 
-const byPriority = (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || (a.due ?? '9').localeCompare(b.due ?? '9');
+// Items with a date come first, soonest on top; the rest keep the order they were added in.
+const byPriority = (a, b) => (a.due ?? '9').localeCompare(b.due ?? '9');
 
 // ---------- Lists: the main tab ----------
 export function ListsView() {

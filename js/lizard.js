@@ -40,10 +40,10 @@ export function say(text, ms = 5000) {
 
 const open = (pred) => getState().items.filter((t) => !t.done && pred(t));
 
-// What she brings up: just the thing itself (a due/urgent to-do, else a fun to-do, else an idea).
+// What she brings up: just the thing itself (a to-do that's due, else a fun to-do, else an idea).
 function nudge() {
   const today = todayStr();
-  const due = open((t) => t.kind === 'task' && ((t.due && t.due <= today) || t.priority === 'urgent'));
+  const due = open((t) => t.kind === 'task' && t.due && t.due <= today);
   const fun = open((t) => t.list === 'fun');
   const ideas = open((t) => t.kind === 'idea' || t.kind === 'dream');
   const pool = due.length ? due : fun.length ? fun : ideas;

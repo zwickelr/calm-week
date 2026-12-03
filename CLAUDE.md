@@ -36,7 +36,7 @@ No general "+" anywhere: things are added where they belong.
   confetti (`confetti.js`: a pop from the circle plus a slow ~4s flutter of paper, stars and dots
   over the whole screen), then hides the item quietly (no toast; she removed it); there is no "done" section.
   Slide a row right to reveal a trash button (`SwipeRow` in `ui.js`). To-dos open a details window
-  (due date, priority, steps, notes); shopping
+  (due date, steps, notes; she removed priority and its labels); shopping
   items open nothing.
 - יומן (`calendar.js`): title "יומן" like רשימות; one row with the view switch as two rounded
   calendar icons (week / month only; she dropped 3 days), "היום" and the arrows. No "+": tap an empty slot or a day to add.
@@ -76,7 +76,7 @@ lilac, peach, pink. She is alive: pupils glance around on their own and follow a
 screen, she blinks and breathes (`Chameleon({ size, color, live: true })`). She's a small overlay in
 the bottom corner; each tab gives her a color (lists green, ideas pink). Her behavior is in
 `js/lizard.js`. Speech bubble (placed just above her head, measured on screen): only the item itself (no greeting or other words): when the app opens (or after 30+
-minutes away) it shows one due/urgent to-do, else a fun to-do, else an idea; a tap changes her
+minutes away) it shows one due to-do, else a fun to-do, else an idea; a tap changes her
 color, hops, and brings the bubble up again. No bubble at night or when there's nothing to show. No "מה דעתך" lines, no bubble when ticking (she just hops and
 flashes a color), and she doesn't sit in empty lists (all removed on request). Camouflage: she takes
 the color of the list card behind her as the page scrolls, or of the list being typed in

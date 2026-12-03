@@ -7,7 +7,7 @@ const item = (kind, title, extra = {}) => newItem({ id: uid(), kind, title, ...e
 export function seed() {
   return {
     items: [
-      item('task', 'לקבוע תור לרופאת עור', { list: 'chores', priority: 'soon' }),
+      item('task', 'לקבוע תור לרופאת עור', { list: 'chores' }),
       item('task', 'לבדוק שיעורי ציור', { list: 'fun' }),
       item('shop', 'חלב', { list: 'groceries' }),
             item('shop', 'אגרטל', { list: 'buy' }),

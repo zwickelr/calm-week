@@ -202,7 +202,6 @@ p {
 .card.new-list {
   background: transparent;
   box-shadow: none;
-  border: 1.5px dashed var(--line);
   padding: 6px 20px;
 }
 

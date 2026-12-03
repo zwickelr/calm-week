@@ -67,11 +67,6 @@ function fieldsFor(d, paint) {
         d.due = v;
         paint();
       }),
-      Label('עדיפות'),
-      Segmented(priorityOptions(), d.priority, (v) => {
-        d.priority = v;
-        paint();
-      }, { allowNone: true }),
       Label('שלבים'),
       Subtasks(d, paint),
       Notes(d),
