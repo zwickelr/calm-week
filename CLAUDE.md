@@ -31,7 +31,7 @@ No general "+" anywhere: things are added where they belong.
   כיף לקנות (fun things to buy, bright blue #80E1FF), then her own lists (`state.lists`, "+ רשימה חדשה" at the
   bottom). Every list (built-in too) has a "⋯" menu (`openListMenu` in `editors.js`): rename, pick a
   color from `LIST_PALETTE` (brand lime/lilac plus soft lilac, coral, peach, yellow, mint, sky blue,
-  pink, white), or delete (with ביטול). A list's `card` is a brand name or a hex color. Each list has an add row; the round ✓ shows only
+  pink, white), or delete (a red trash button beside the name; with ביטול). A list's `card` is a brand name or a hex color. Each list has an add row; the round ✓ shows only
   once something is typed (placeholders align right). Ticking fills the circle with ✓, then happy brand-color
   confetti (`confetti.js`: a pop from the circle plus a slow ~4s flutter of paper, stars and dots
   over the whole screen), then hides the item quietly (no toast; she removed it); there is no "done" section.

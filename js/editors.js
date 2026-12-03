@@ -3,6 +3,7 @@ import { openSheet, toast } from './sheet.js';
 import { itemById, eventById, getState } from './store.js';
 import { KINDS, LIST_PALETTE, cardHex } from './model.js';
 import { TitleField, ItemForm, EventForm } from './forms.js';
+import { RoundBtn } from './ui.js';
 import { editList, removeList, editItem, setDone, removeItem, promoteToTask, saveEvent, removeEvent } from './actions.js';
 import { todayStr } from './dates.js';
 
@@ -155,14 +156,19 @@ export function openListMenu(key) {
       'div',
       { class: 'sheet-body' },
       h('div', { class: 'sheet-kind' }, 'עריכת רשימה'),
-      TitleField(d, 'שם הרשימה', save, false),
+      // The name, with the delete button beside it.
+      h(
+        'div',
+        { class: 'title-row' },
+        TitleField(d, 'שם הרשימה', save, false),
+        RoundBtn('trash', 'מחיקת הרשימה', () => {
+          close();
+          removeList(key);
+        }, 'danger-btn'),
+      ),
       h('div', { class: 'label' }, 'צבע'),
       swatches,
       Actions(Btn('שמירה', save)),
-      h('button', { class: 'link-btn danger', onclick: () => {
-        close();
-        removeList(key);
-      } }, 'מחיקת הרשימה'),
     );
   });
 }

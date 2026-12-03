@@ -1551,3 +1551,22 @@ p {
 .swatch.on {
   box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--ink);
 }
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.round.danger-btn {
+  width: 44px;
+  height: 44px;
+  background: var(--bg);
+  color: #c0322a;
+  box-shadow: none;
+}
