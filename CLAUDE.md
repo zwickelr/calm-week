@@ -73,8 +73,8 @@ Starter examples in `js/seed.js`. Local snapshots of the last 7 days in `calm-we
 She lost items after updates (things hidden when the calendar tab was removed, ticked items with
 no done section, deletions without undo). `js/recover.js` lists everything saved on the phone that
 isn't showing: calendar events, ticked items, and items/events in the 7 daily copies
-(`calm-week-snapshots`, run through `migrate()`); she brings back one or all. A link at the bottom
-of רשימות shows only when there is something to bring back. Before removing a feature that holds
+(`calm-week-snapshots`, run through `migrate()`); she brings back one or all. She asked to remove
+its link from רשימות, so `openRecover()` isn't reachable now; wire it back to something if needed. Before removing a feature that holds
 her data, make sure its items stay visible somewhere.
 
 ## The chameleon
