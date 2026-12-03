@@ -3,8 +3,8 @@ import { getState } from './store.js';
 import { priorityRank } from './model.js';
 import { Check, PriorityPill, DuePill, Segmented, PageHead, Empty, AddRow, SwipeRow, RoundBtn } from './ui.js';
 import { icon } from './icons.js';
-import { addItem, tick, removeItem, addList, removeList } from './actions.js';
-import { openItem } from './editors.js';
+import { addItem, tick, removeItem, addList } from './actions.js';
+import { openItem, openListMenu } from './editors.js';
 
 const items = (kind) => getState().items.filter((t) => t.kind === kind);
 
@@ -37,11 +37,7 @@ export function ListsView() {
           'div',
           { class: 'card-head' },
           h('h2', { class: 'card-title', dir: 'auto' }, l.label),
-          h(
-            'div',
-            { class: 'card-tools' },
-            l.custom && RoundBtn('trash', `למחוק את הרשימה ${l.label}`, () => removeList(l.key), 'ghost small'),
-          ),
+          RoundBtn('dots', `עריכת הרשימה ${l.label}`, () => openListMenu(l.key), 'ghost small'),
         ),
         list.length > 0 && h('div', { class: 'list' }, list.map(ItemRow)),
         AddRow(l.placeholder || 'להוסיף…', (title) => addItem({ kind: l.kind, title, list: l.key }), `add-${l.key}`),

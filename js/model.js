@@ -56,6 +56,22 @@ export const DEFAULT_LISTS = [
   { key: 'groceries', kind: 'shop', label: 'סופר', card: 'white', placeholder: 'חלב, לחם…' },
   { key: 'buy', kind: 'shop', label: 'כיף לקנות', card: '#80E1FF', placeholder: 'אגרטל, חומרי יצירה…' },
 ];
+// Colors a list can take, from the list's "⋯" menu: the brand colors plus soft ones that fit them.
+export const LIST_PALETTE = [
+  ['#dcee6b', 'ליים'],
+  ['#bcadf4', 'לילך'],
+  ['#d6cdf8', 'לילך בהיר'],
+  ['#ffad99', 'אלמוג'],
+  ['#f3dcc0', 'אפרסק'],
+  ['#ffe082', 'צהוב'],
+  ['#8ef0c6', 'מנטה'],
+  ['#80e1ff', 'תכלת'],
+  ['#ffc6e5', 'ורוד'],
+  ['#fbfbf9', 'לבן'],
+];
+const CARD_HEX = { lime: '#dcee6b', lilac: '#bcadf4', white: '#fbfbf9', teal: '#c3efe8', peach: '#f3dcc0' };
+export const cardHex = (card) => (card?.startsWith('#') ? card.toLowerCase() : CARD_HEX[card] ?? '#fbfbf9');
+
 export const SHOP_LISTS = { groceries: 'סופר', buy: 'כיף לקנות' };
 
 export const IDEA_STATUS = {

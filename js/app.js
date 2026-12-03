@@ -1,21 +1,21 @@
 import { h } from './dom.js';
 import { load, subscribe } from './store.js';
 import { todayStr } from './dates.js';
-import { CalendarView, restoreScroll } from './calendar.js';
 import { ListsView, IdeasView } from './sections.js';
 import { icon } from './icons.js';
 import { startAutoBackup } from './backup.js';
 import { mountMascot, mascotFollow } from './mascot.js';
 
-// Three tabs: lists (the main one), calendar, ideas. Things are added where they belong:
-// in each list's own add row, or by tapping the calendar.
+// Two tabs: lists (the main one) and ideas. She removed the calendar tab; its code
+// (calendar.js) and her saved events are kept in case she wants it back.
+// Things are added where they belong, in each list's own add row. Each tab has its own
+// color for the selected circle.
 const TABS = [
-  ['lists', 'רשימות', 'check'],
-  ['calendar', 'יומן', 'calendar'],
-  ['ideas', 'רעיונות', 'bulb'],
+  ['lists', 'רשימות', 'check', '#bcadf4'],
+  ['ideas', 'רעיונות', 'bulb', '#dcee6b'],
 ];
 // The chameleon takes on a color per tab.
-const TAB_SKIN = { lists: 'green', calendar: 'lilac', ideas: 'pink' };
+const TAB_SKIN = { lists: 'green', ideas: 'pink' };
 
 const UI_KEY = 'rotemly-ui';
 const ui = { tab: 'lists', day: todayStr(), cal: { mode: 'week', anchor: todayStr() }, ideasTab: 'idea' };
@@ -48,23 +48,19 @@ function render() {
   const today = todayStr();
   const page = {
     lists: () => ListsView(),
-    calendar: () => CalendarView({ today, cal: ui.cal, setCal: (p) => set({ cal: { ...ui.cal, ...p } }) }),
     ideas: () => IdeasView({ ui, set }),
   }[ui.tab]();
   const app = document.getElementById('app');
   app.replaceChildren(page);
-  // The calendar fills the screen to the bottom, so the page itself doesn't scroll there.
-  app.classList.toggle('fill', ui.tab === 'calendar' && ui.cal.mode !== 'month');
   document.getElementById('dock').replaceChildren(
     h(
       'nav',
       { class: 'tabbar', 'aria-label': 'מדורים' },
-      TABS.map(([k, label, ic]) =>
-        h('button', { class: `tab${ui.tab === k ? ' on' : ''}`, 'aria-current': ui.tab === k ? 'page' : null, onclick: () => go(k) }, icon(ic, 22), h('span', { class: 'tab-label' }, label)),
+      TABS.map(([k, label, ic, color]) =>
+        h('button', { class: `tab${ui.tab === k ? ' on' : ''}`, style: { '--tab-on': color }, 'aria-current': ui.tab === k ? 'page' : null, onclick: () => go(k) }, icon(ic, 22), h('span', { class: 'tab-label' }, label)),
       ),
     ),
   );
-  if (ui.tab === 'calendar') restoreScroll();
 }
 
 // Coming back on a new day: start from today.

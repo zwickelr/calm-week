@@ -34,16 +34,22 @@ export function addList(label) {
   update((s) => s.lists.push({ key, kind: 'task', label, card: 'white', custom: true }));
 }
 
+export function editList(key, patch) {
+  update((s) => Object.assign(s.lists.find((l) => l.key === key), patch));
+}
+
+// Any list can be deleted, with its items; "ביטול" puts both back where they were.
 export function removeList(key) {
   const s0 = getState();
-  const list = s0.lists.find((l) => l.key === key);
+  const at = s0.lists.findIndex((l) => l.key === key);
+  const list = s0.lists[at];
   const items = s0.items.filter((t) => t.list === key);
   update((s) => {
     s.lists = s.lists.filter((l) => l.key !== key);
     s.items = s.items.filter((t) => t.list !== key);
   });
   toast(`הרשימה "${list.label}" נמחקה`, { action: 'ביטול', onAction: () => update((s) => {
-    s.lists.push(list);
+    s.lists.splice(at, 0, list);
     s.items.push(...items);
   }) });
 }

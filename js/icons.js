@@ -14,6 +14,7 @@ const PATHS = {
   // Calendar views: a rounded calendar with rings; week = one bold row, month = a dot grid.
   week: [['M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 4v3.5M16 4v3.5M3 10h18', 1.6], ['M7 15h10', 3.4]],
   month: [['M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 4v3.5M16 4v3.5M3 10h18', 1.6], ['M7.5 13.3h.01M12 13.3h.01M16.5 13.3h.01M7.5 17h.01M12 17h.01M16.5 17h.01', 2.8]],
+  dots: [['M6 12h.01M12 12h.01M18 12h.01', 3.2]],
   save: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14',
 };
 

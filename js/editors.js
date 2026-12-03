@@ -1,9 +1,9 @@
 import { h, fill } from './dom.js';
 import { openSheet, toast } from './sheet.js';
 import { itemById, eventById, getState } from './store.js';
-import { KINDS } from './model.js';
+import { KINDS, LIST_PALETTE, cardHex } from './model.js';
 import { TitleField, ItemForm, EventForm } from './forms.js';
-import { editItem, setDone, removeItem, promoteToTask, saveEvent, taskToEvent, removeEvent } from './actions.js';
+import { editList, removeList, editItem, setDone, removeItem, promoteToTask, saveEvent, removeEvent } from './actions.js';
 import { todayStr } from './dates.js';
 
 const PLACEHOLDER = {
@@ -52,13 +52,6 @@ export function openItem(id) {
       if (!t.done) toast(t.kind === 'shop' ? 'נקנה 🌿' : 'יופי 🌿');
     };
     const extra = [];
-    if (t.kind === 'task') {
-      extra.push(Btn('להפוך לאירוע ביומן', () => {
-        editItem(id, { ...d, title: d.title.trim() || t.title });
-        close();
-        setTimeout(() => openTaskToEvent(id), 260);
-      }, 'soft-btn'));
-    }
     if (t.kind === 'idea' || t.kind === 'dream') {
       extra.push(Btn(t.kind === 'dream' ? 'להתחיל: להפוך למשימה' : 'להפוך למשימה', () => {
         editItem(id, { ...d, title: d.title.trim() || t.title });
@@ -82,20 +75,6 @@ export function openItem(id) {
         close();
       } }, 'מחיקה'),
     );
-  });
-}
-
-// "Book the doctor" → the actual appointment. The task is marked done, no duplicate.
-function openTaskToEvent(taskId) {
-  const t = itemById(taskId);
-  const d = blankEvent({ date: t.due ?? todayStr(), time: '09:00', notes: t.notes, category: t.tags.includes('בריאות') ? 'health' : null });
-  d.title = t.title;
-  openSheet((close) => {
-    const save = () => {
-      taskToEvent(taskId, { ...d, title: d.title.trim() || t.title });
-      close();
-    };
-    return h('div', { class: 'sheet-body' }, h('div', { class: 'sheet-kind' }, 'מתי זה קורה?'), TitleField(d, PLACEHOLDER.event, save, false), EventForm(d), Actions(Btn('להכניס ליומן', save)));
   });
 }
 
@@ -141,5 +120,49 @@ export function openEvent(id, occDate) {
       h('button', { class: 'link-btn danger', onclick: askDelete }, 'מחיקה'),
     );
     return box;
+  });
+}
+
+// A list's "⋯" menu: rename it, pick its color from the brand palette, or delete it.
+export function openListMenu(key) {
+  const l = getState().lists.find((x) => x.key === key);
+  if (!l) return;
+  const d = { title: l.label, color: cardHex(l.card) };
+  openSheet((close) => {
+    const swatches = h('div', { class: 'swatches' });
+    const paint = () =>
+      fill(
+        swatches,
+        LIST_PALETTE.map(([hex, name]) =>
+          h('button', {
+            class: `swatch${d.color === hex ? ' on' : ''}`,
+            style: { background: hex },
+            'aria-label': name,
+            'aria-pressed': String(d.color === hex),
+            onclick: () => {
+              d.color = hex;
+              paint();
+            },
+          }, d.color === hex ? '✓' : ''),
+        ),
+      );
+    paint();
+    const save = () => {
+      editList(key, { label: d.title.trim() || l.label, card: d.color });
+      close();
+    };
+    return h(
+      'div',
+      { class: 'sheet-body' },
+      h('div', { class: 'sheet-kind' }, 'עריכת רשימה'),
+      TitleField(d, 'שם הרשימה', save, false),
+      h('div', { class: 'label' }, 'צבע'),
+      swatches,
+      Actions(Btn('שמירה', save)),
+      h('button', { class: 'link-btn danger', onclick: () => {
+        close();
+        removeList(key);
+      } }, 'מחיקת הרשימה'),
+    );
   });
 }
