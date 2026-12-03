@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { addItem, tick, removeItem, addList } from './actions.js';
 import { openItem, openListMenu } from './editors.js';
 import { camo } from './lizard.js';
+import { lostThings, openRecover } from './recover.js';
 
 const items = (kind) => getState().items.filter((t) => t.kind === kind);
 
@@ -25,6 +26,7 @@ const byPriority = (a, b) => (a.due ?? '9').localeCompare(b.due ?? '9');
 // ---------- Lists: the main tab ----------
 export function ListsView() {
   const { items, lists } = getState();
+  const lost = lostThings().length;
   return h(
     'section',
     { class: 'page' },
@@ -46,6 +48,8 @@ export function ListsView() {
       );
     }),
     h('section', { class: 'card new-list' }, AddRow('+ רשימה חדשה', addList, 'add-list')),
+    // Things saved on the phone that aren't showing (old calendar items, ticked items, recent copies).
+    lost > 0 && h('button', { class: 'link-btn recover-link', onclick: openRecover }, `משהו חסר? לשחזר (${lost})`),
   );
 }
 

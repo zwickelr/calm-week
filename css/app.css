@@ -278,7 +278,8 @@ p {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 0;
+  /* A little room at the start so the tick circle is never cut by the row's edge. */
+  padding: 9px 2px;
 }
 
 .swipe {
@@ -329,11 +330,10 @@ p {
 }
 
 .check {
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease;
 }
 
 .check.on {
-  transform: scale(1.12);
   background: var(--ink);
   border-color: var(--ink);
   color: var(--bg);
@@ -1661,4 +1661,22 @@ p {
 /* Edit mode: room for the trash button so titles wrap before it. */
 .tiles.editing .tile {
   padding-left: 54px;
+}
+
+/* ---------- "משהו חסר?" recovery ---------- */
+.recover-link {
+  align-self: center;
+  margin-top: 4px;
+}
+
+.recover-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.recover-row .row-main {
+  gap: 2px;
 }
