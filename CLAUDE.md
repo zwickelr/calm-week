@@ -75,13 +75,13 @@ colored with CSS variables, so she fades between skins: green (default, brand-fi
 lilac, peach, pink. She is alive: pupils glance around on their own and follow a finger on the
 screen, she blinks and breathes (`Chameleon({ size, color, live: true })`). She's a small overlay in
 the bottom corner; each tab gives her a color (lists green, ideas pink). Her behavior is in
-`js/lizard.js`. Speech bubble (placed just above her head, measured on screen): hello when the app opens (or after 30+ minutes away) with a nudge
-("אולי היום: …" from a due/urgent to-do, else a fun to-do, else an idea); a tap changes her color,
-hops, and brings the bubble up again. No "מה דעתך" lines, no bubble when ticking (she just hops and
+`js/lizard.js`. Speech bubble (placed just above her head, measured on screen): only the item itself (no greeting or other words): when the app opens (or after 30+
+minutes away) it shows one due/urgent to-do, else a fun to-do, else an idea; a tap changes her
+color, hops, and brings the bubble up again. No bubble at night or when there's nothing to show. No "מה דעתך" lines, no bubble when ticking (she just hops and
 flashes a color), and she doesn't sit in empty lists (all removed on request). Camouflage: she takes
 the color of the list card behind her as the page scrolls, or of the list being typed in
 (`skinFrom` makes a skin from any color; white/plain background → the tab's color).
-23:00–06:00 she sleeps (eyes closed, "zZz", says good night). To change the drawing, edit the original SVG and regenerate
+23:00–06:00 she sleeps (eyes closed, "zZz", no bubble). To change the drawing, edit the original SVG and regenerate
 `mascot-art.js` (the colors in the original map to roles; its white background square is dropped, and the white
 fill inside the tail curl is cut out with a mask so the page shows through).
 

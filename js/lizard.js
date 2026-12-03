@@ -3,8 +3,8 @@ import { getState } from './store.js';
 import { todayStr } from './dates.js';
 import { hop, nextSkin, overlayEl, skinFrom, setSkinColors, backToBase } from './mascot.js';
 
-// What the chameleon says and does: hello when the app opens (with a gentle nudge from her
-// lists), cheering when something is ticked, blending into the list behind her (or the one being
+// What the chameleon says and does: a bubble with one thing from her lists when the app opens
+// (just the item, no other words), cheering when something is ticked, blending into the list behind her (or the one being
 // typed in), and sleep at night.
 // Warm and light, never guilt.
 
@@ -40,18 +40,14 @@ export function say(text, ms = 5000) {
 
 const open = (pred) => getState().items.filter((t) => !t.done && pred(t));
 
-function hello() {
-  const hr = new Date().getHours();
-  const hi = hr < 12 ? 'בוקר טוב רותם' : hr < 17 ? 'צהריים טובים רותם' : 'ערב טוב רותם';
-  const mark = hr < 12 ? ' ☀️' : hr >= 17 ? ' 🌙' : '';
+// What she brings up: just the thing itself (a due/urgent to-do, else a fun to-do, else an idea).
+function nudge() {
   const today = todayStr();
   const due = open((t) => t.kind === 'task' && ((t.due && t.due <= today) || t.priority === 'urgent'));
-  if (due.length) return `${hi}${mark} יש לך היום: ${pick(due).title}`;
   const fun = open((t) => t.list === 'fun');
-  if (fun.length) return `${hi}${mark} אולי היום: ${pick(fun).title}?`;
   const ideas = open((t) => t.kind === 'idea' || t.kind === 'dream');
-  if (ideas.length) return `${hi}${mark} אולי היום: ${pick(ideas).title}?`;
-  return `${hi}${mark} מה בא לך להוסיף היום?`;
+  const pool = due.length ? due : fun.length ? fun : ideas;
+  return pool.length ? pick(pool).title : null;
 }
 
 
@@ -93,8 +89,11 @@ export function startLizard(root) {
   root.append(bubble);
   const btn = overlayEl()?.closest('.cham-overlay');
   btn?.append(h('span', { class: 'zzz', 'aria-hidden': 'true' }, 'z', h('span', {}, 'z'), h('span', {}, 'Z')));
-  // Tapping her brings her bubble up again: hello and a nudge (a sleepy reply at night).
-  btn?.addEventListener('click', () => say(isNight() ? 'שששש... לילה טוב 🌙' : hello(), isNight() ? 2600 : 5000));
+  // Tapping her brings the bubble up again (by day).
+  btn?.addEventListener('click', () => {
+    const text = !isNight() && nudge();
+    if (text) say(text, 5000);
+  });
   // Camouflage: as the page scrolls she takes on the color of the card behind her.
   let queued = false;
   window.addEventListener('scroll', () => {
@@ -111,7 +110,8 @@ export function startLizard(root) {
   const greet = () => {
     if (Date.now() - lastHello < 30 * 60000) return;
     lastHello = Date.now();
-    setTimeout(() => say(isNight() ? 'זה מאוחר... לילה טוב רותם 🌙' : hello(), 6000), 900);
+    const text = !isNight() && nudge();
+    if (text) setTimeout(() => say(text, 6000), 900);
   };
   greet();
   document.addEventListener('visibilitychange', () => !document.hidden && greet());
