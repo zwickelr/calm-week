@@ -150,16 +150,29 @@ let picked = null;
 
 export function mountMascot(root) {
   overlay = Chameleon({ size: 76, live: true });
-  const btn = h('button', { class: 'cham-overlay', 'aria-label': 'הזיקית: לגעת כדי שתחליף צבע', onclick: () => {
-    const next = SKIN_ORDER[(SKIN_ORDER.indexOf(overlay.dataset.skin) + 1) % SKIN_ORDER.length];
-    picked = next;
-    setSkin(overlay, next);
-    overlay.classList.remove('hop');
-    void overlay.offsetWidth;
-    overlay.classList.add('hop');
+  const btn = h('button', { class: 'cham-overlay', 'aria-label': 'הזיקית: לגעת בשביל רעיון', onclick: () => {
+    if (btn.classList.contains('sleeping')) return;
+    nextSkin();
+    hop();
   } }, overlay);
   overlay.addEventListener('animationend', (e) => e.animationName === 'cham-hop' && overlay.classList.remove('hop'));
   root.append(btn);
+}
+
+export const overlayEl = () => overlay;
+
+export function nextSkin() {
+  if (!overlay) return;
+  const next = SKIN_ORDER[(SKIN_ORDER.indexOf(overlay.dataset.skin) + 1) % SKIN_ORDER.length];
+  picked = next;
+  setSkin(overlay, next);
+}
+
+export function hop() {
+  if (!overlay) return;
+  overlay.classList.remove('hop');
+  void overlay.offsetWidth;
+  overlay.classList.add('hop');
 }
 
 export function mascotFollow(color) {

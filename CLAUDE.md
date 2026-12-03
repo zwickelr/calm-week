@@ -45,8 +45,10 @@ No general "+" anywhere: things are added where they belong.
   corners; the "now" line is black. Adding is always an event (no type tabs) and shows no toast.
 - Event window: day, then "מ־ / עד" times, category chips, then "כל היום" and the repeat dropdown
   together, then notes. Text fields show only a black underline on focus.
-- רעיונות: inner tabs עכשיו (ideas) and מתישהו (dreams & someday), as tiles. Tapping opens nothing;
-  each tile has a small trash button.
+- רעיונות: no subtitle; inner tabs עכשיו (ideas) and מתישהו (dreams & someday), as tiles. Each tile
+  has an illustration picked from its words (`illustrations.js`: tea, vase, palette, music, skate,
+  plant, camera, plane, cook, sport, book, heart, sparkle by default). Tapping opens nothing; deleting
+  is in edit mode ("עריכה" / "סיום" at the top, tiles wiggle and show a trash button).
 
 Calendar categories (`js/model.js`): סידורים (lilac, the not-fun stuff: doctor, bank), ספורט
 (mint), כיף (yellow: friends, family, weddings, shows), זמן לעצמי (blue), תזכורות (pink).
@@ -68,14 +70,19 @@ Her own drawing (`assets/chameleon-original.svg`), turned into `js/mascot-art.js
 role: line, skin, stripe, light, shade, white, pupil, glint) and drawn by `js/mascot.js`. Roles are
 colored with CSS variables, so she fades between skins: green (default, brand-fit shades), teal,
 lilac, peach, pink. She is alive: pupils glance around on their own and follow a finger on the
-screen, she blinks and breathes (`Chameleon({ size, color, live: true })`). For now she's a small
-overlay in the bottom corner; each tab gives her a color (lists green, calendar lilac, ideas pink)
-and a tap switches to the next. To change the drawing, edit the original SVG and regenerate
+screen, she blinks and breathes (`Chameleon({ size, color, live: true })`). She's a small overlay in
+the bottom corner; each tab gives her a color (lists green, ideas pink). Her behavior is in
+`js/lizard.js`, with a speech bubble: hello when the app opens (or after 30+ minutes away) with a
+nudge from her lists (due/urgent to-do, else a fun to-do, else an idea); a tap changes her color and
+suggests something fun; ticking an item makes her hop, change color and cheer; she sits in empty
+lists and on an empty ideas page; 23:00–06:00 she sleeps (eyes closed, "zZz", says good night). To change the drawing, edit the original SVG and regenerate
 `mascot-art.js` (the colors in the original map to roles; its white background square is dropped, and the white
 fill inside the tail curl is cut out with a mask so the page shows through).
 
 ## Still to decide with her
-Whether reminders matter enough to add a push service; any tweaks to categories and lists.
+Reminders on the phone: (B) a "remind me" that adds an alert to Apple's Calendar app (no setup), or
+(C) real push notifications from Rotemly with the lizard (needs a small always-on service and a
+personal account). She hasn't picked yet.
 
 ## Checks
 No test suite. Check changes by serving the folder (`python3 -m http.server`) and clicking through

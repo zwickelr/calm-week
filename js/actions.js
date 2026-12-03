@@ -4,6 +4,7 @@ export { update };
 import { uid } from './util.js';
 import { toast } from './sheet.js';
 import { confetti } from './confetti.js';
+import { celebrate } from './lizard.js';
 
 // ---- Items: tasks, shopping, ideas, dreams ----
 
@@ -24,6 +25,7 @@ export function tick(id, btn) {
     btn.textContent = '✓';
     const r = btn.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top + r.height / 2);
+    celebrate();
   }
   // No message afterwards (she asked to remove it).
   setTimeout(() => setDone(id, true), btn ? 650 : 0);

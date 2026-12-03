@@ -5,6 +5,7 @@ import { ListsView, IdeasView } from './sections.js';
 import { icon } from './icons.js';
 import { startAutoBackup } from './backup.js';
 import { mountMascot, mascotFollow } from './mascot.js';
+import { startLizard } from './lizard.js';
 
 // Two tabs: lists (the main one) and ideas. She removed the calendar tab; its code
 // (calendar.js) and her saved events are kept in case she wants it back.
@@ -76,6 +77,7 @@ document.addEventListener('visibilitychange', () => {
 
 load();
 mountMascot(document.getElementById('mascot'));
+startLizard(document.getElementById('mascot'));
 mascotFollow(TAB_SKIN[ui.tab]);
 subscribe(render);
 startAutoBackup();
