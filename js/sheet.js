@@ -27,26 +27,6 @@ export function openSheet(build, { onClose } = {}) {
   return close;
 }
 
-export function toast(message, { action, onAction } = {}) {
-  const root = document.getElementById('toasts');
-  root.replaceChildren();
-  const el = h(
-    'div',
-    { class: 'toast' },
-    h('span', {}, message),
-    action &&
-      h(
-        'button',
-        {
-          class: 'toast-action',
-          onclick: () => {
-            onAction();
-            el.remove();
-          },
-        },
-        action,
-      ),
-  );
-  root.append(el);
-  setTimeout(() => el.remove(), 4500);
-}
+// No pop-up messages at the bottom of the screen (she removed them all, undo included).
+// Kept as a no-op so callers stay simple.
+export function toast() {}
